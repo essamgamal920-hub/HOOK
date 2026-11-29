@@ -2865,8 +2865,8 @@ h1,h2,h3,.text-brand-900,.text-brand-800{color:var(--ink) !important;}
   var busy=false,timer=null,status='';
   var pill=document.createElement('div');
   pill.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;padding:6px 12px;border-radius:999px;font:600 12px Cairo,Tahoma,sans-serif;color:#fff;background:rgba(15,30,55,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);cursor:pointer;direction:rtl';
-  pill.onclick=function(){run(true);};
-  function show(t,bad){status=t;pill.textContent=t;pill.style.background=bad?'rgba(180,40,40,.85)':'rgba(15,30,55,.75)';}
+  pill.onclick=function(){ if(pill.getAttribute('data-bad')==='1' && confirm('تعديل الرابط والرمز السري؟')){setup();return;} run(true); };
+  function show(t,bad){status=t;pill.textContent=t;pill.setAttribute('data-bad',bad?'1':'0');pill.style.background=bad?'rgba(180,40,40,.85)':'rgba(15,30,55,.75)';}
   function ready(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f);}
   ready(function(){document.body.appendChild(pill);show('☁ المزامنة...');});
   function call(body){

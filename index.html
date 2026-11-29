@@ -1,0 +1,2956 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09172a" />
+  <title>HOOK POS - نظام إدارة متجر الملابس</title>
+  <script id="tailwindCdnScript" src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { cairo: ['Cairo', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'] },
+            colors: {
+              brand: { 900: '#09172a', 800: '#0f2744', 700: '#183b69', 50: '#f8fafc' }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    * { font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif; box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: #f3f5fa;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    /* تنسيقات احتياطية مدمجة لضمان عمل وتناسق الواجهة حتى لو الإنترنت ضعيف أو مقطوع */
+    .bg-brand-900 { background-color: #09172a; }
+    .bg-brand-800 { background-color: #0f2744; }
+    .bg-brand-700 { background-color: #183b69; }
+    .text-brand-900 { color: #09172a; }
+    .text-brand-800 { color: #0f2744; }
+    .border-brand-900 { border-color: #09172a; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .min-h-screen { min-height: 100vh; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-1 { flex: 1 1 0%; }
+    .min-w-0 { min-width: 0; }
+    .shrink-0 { flex-shrink: 0; }
+    .w-full { width: 100%; }
+    .w-6 { width: 1.5rem; }
+    .h-6 { height: 1.5rem; }
+    .w-10 { width: 2.5rem; }
+    .h-10 { height: 2.5rem; }
+    .w-14 { width: 3.5rem; }
+    .h-14 { height: 3.5rem; }
+    .w-16 { width: 4rem; }
+    .h-16 { height: 4rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-3xl { max-width: 48rem; }
+    .max-w-\[1400px\] { max-width: 1400px; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .p-2 { padding: 0.5rem; }
+    .p-2\.5 { padding: 0.625rem; }
+    .p-3 { padding: 0.75rem; }
+    .p-3\.5 { padding: 0.875rem; }
+    .p-4 { padding: 1rem; }
+    .p-5 { padding: 1.25rem; }
+    .p-6 { padding: 1.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-3\.5 { padding-left: 0.875rem; padding-right: 0.875rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
+    .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+    .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mb-1 { margin-bottom: 0.25rem; }
+    .gap-1\.5 { gap: 0.375rem; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-2\.5 { gap: 0.625rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-3\.5 { gap: 0.875rem; }
+    .gap-4 { gap: 1rem; }
+    .space-y-1 > * + * { margin-top: 0.25rem; }
+    .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-3\.5 > * + * { margin-top: 0.875rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .space-y-5 > * + * { margin-top: 1.25rem; }
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-3xl { border-radius: 1.5rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid #cbd5e1; }
+    .border-2 { border: 2px solid #cbd5e1; }
+    .border-t { border-top: 1px solid #e2e8f0; }
+    .border-b { border-bottom: 1px solid #e2e8f0; }
+    .border-slate-100 { border-color: #f1f5f9; }
+    .border-slate-200 { border-color: #e2e8f0; }
+    .border-slate-300 { border-color: #cbd5e1; }
+    .bg-white { background-color: #ffffff; }
+    .bg-slate-50 { background-color: #f8fafc; }
+    .bg-slate-100 { background-color: #f1f5f9; }
+    .bg-slate-200 { background-color: #e2e8f0; }
+    .bg-slate-300 { background-color: #cbd5e1; }
+    .bg-amber-50 { background-color: #fffbeb; }
+    .bg-amber-100 { background-color: #fef3c7; }
+    .bg-amber-400 { background-color: #fbbf24; }
+    .bg-amber-500 { background-color: #f59e0b; }
+    .bg-emerald-50 { background-color: #ecfdf5; }
+    .bg-emerald-100 { background-color: #d1fae5; }
+    .bg-emerald-600 { background-color: #059669; }
+    .bg-rose-50 { background-color: #fff1f2; }
+    .bg-rose-600 { background-color: #e11d48; }
+    .text-white { color: #ffffff; }
+    .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; }
+    .text-slate-400 { color: #94a3b8; }
+    .text-slate-500 { color: #64748b; }
+    .text-slate-600 { color: #475569; }
+    .text-slate-700 { color: #334155; }
+    .text-slate-800 { color: #1e293b; }
+    .text-slate-950 { color: #020617; }
+    .text-amber-300 { color: #fcd34d; }
+    .text-amber-600 { color: #d97706; }
+    .text-amber-700 { color: #b45309; }
+    .text-amber-900 { color: #78350f; }
+    .text-amber-950 { color: #451a03; }
+    .text-emerald-300 { color: #6ee7b7; }
+    .text-emerald-700 { color: #047857; }
+    .text-emerald-800 { color: #065f46; }
+    .text-rose-200 { color: #fecdd3; }
+    .text-rose-600 { color: #e11d48; }
+    .text-rose-700 { color: #be123c; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .text-3xl { font-size: 30px; }
+    .font-bold { font-weight: 700; }
+    .font-extrabold { font-weight: 800; }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .text-center { text-align: center; }
+    .text-right { text-align: right; }
+    .text-left { text-align: left; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-x-auto { overflow-x: auto; }
+    .overflow-y-auto { overflow-y: auto; }
+    .whitespace-nowrap { white-space: nowrap; }
+    .shadow-lg { box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14); }
+    .shadow-2xl { box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22); }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    @media (min-width: 640px) {
+      .sm\:p-5 { padding: 1.25rem; }
+      .sm\:p-6 { padding: 1.5rem; }
+      .sm\:p-8 { padding: 2rem; }
+      .sm\:text-sm { font-size: 14px; }
+      .sm\:text-base { font-size: 16px; }
+      .sm\:text-lg { font-size: 18px; }
+      .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .lg\:flex-row { flex-direction: row; }
+      .lg\:static { position: static; }
+      .lg\:translate-x-0 { transform: translateX(0); }
+      .lg\:hidden { display: none !important; }
+      .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .lg\:col-span-2 { grid-column: span 2 / span 2; }
+    }
+    @media (min-width: 1280px) {
+      .xl\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .canva-card {
+      background: #ffffff;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 8px 24px -10px rgba(9, 23, 42, 0.12);
+    }
+    .canva-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .barcode-bars {
+      height: 36px;
+      background: repeating-linear-gradient(
+        90deg,
+        #09172a 0px,
+        #09172a 2px,
+        transparent 2px,
+        transparent 4px,
+        #09172a 4px,
+        #09172a 5px,
+        transparent 5px,
+        transparent 8px,
+        #09172a 8px,
+        #09172a 11px,
+        transparent 11px,
+        transparent 13px
+      );
+      border-radius: 6px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-only-box { box-shadow: none !important; border: none !important; }
+    }
+  </style>
+<style id="glassTheme">
+/* ===== HOOK POS · Glass theme (visual layer only, no logic changes) ===== */
+:root{
+  --ease: cubic-bezier(.22,1,.36,1);
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --glass: rgba(255,255,255,.52);
+  --glass-strong: rgba(255,255,255,.72);
+  --glass-line: rgba(255,255,255,.65);
+  --ink: #1b1740;
+}
+html{background:#e9e6ff !important;}body{background:transparent !important;color:var(--ink);}
+body{min-height:100vh;}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;
+  background:linear-gradient(135deg,#eef0ff 0%,#f6e9ff 45%,#e4f4ff 100%);}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;will-change:transform;}
+.aurora i:nth-child(1){width:52vmax;height:52vmax;background:#a78bfa;top:-18vmax;right:-14vmax;animation:drift1 22s ease-in-out infinite alternate;}
+.aurora i:nth-child(2){width:46vmax;height:46vmax;background:#fbbf6a;bottom:-18vmax;left:-12vmax;opacity:.55;animation:drift2 26s ease-in-out infinite alternate;}
+.aurora i:nth-child(3){width:38vmax;height:38vmax;background:#5ec8ff;top:30%;left:28%;opacity:.45;animation:drift3 30s ease-in-out infinite alternate;}
+@keyframes drift1{to{transform:translate3d(-14vmax,10vmax,0) scale(1.15)}}
+@keyframes drift2{to{transform:translate3d(16vmax,-8vmax,0) scale(1.1)}}
+@keyframes drift3{to{transform:translate3d(-10vmax,-12vmax,0) scale(.9)}}
+
+/* glass surfaces */
+.bg-white,.canva-card,#loginScreen > div{
+  background:var(--glass) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--glass-line) !important;
+  box-shadow:0 10px 34px -12px rgba(60,40,140,.28), inset 0 1px 0 rgba(255,255,255,.8) !important;
+}
+.canva-card{border-radius:24px !important;transition:transform .45s var(--ease),box-shadow .45s var(--ease);}
+.canva-card:hover{transform:translateY(-3px);box-shadow:0 18px 44px -14px rgba(60,40,140,.38), inset 0 1px 0 rgba(255,255,255,.85) !important;}
+.bg-slate-50,.bg-slate-100,.bg-slate-50\/70{background:rgba(255,255,255,.38) !important;}
+.border-slate-200,.border-slate-300{border-color:rgba(255,255,255,.7) !important;}
+table thead,.bg-slate-100 th{background:transparent;}
+tr{transition:background .25s;}
+tbody tr:hover{background:rgba(255,255,255,.55);}
+
+/* inputs */
+input,select,textarea{
+  background:rgba(255,255,255,.55) !important;border:1px solid rgba(255,255,255,.8) !important;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:box-shadow .3s var(--ease),border-color .3s,background .3s,transform .3s var(--ease);
+  box-shadow:inset 0 1px 2px rgba(60,40,140,.08);
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#f59e0b !important;background:rgba(255,255,255,.9) !important;
+  box-shadow:0 0 0 4px rgba(245,158,11,.22),0 8px 22px -10px rgba(245,158,11,.5);}
+
+/* buttons */
+button{transition:transform .25s var(--spring),box-shadow .3s var(--ease),background .3s,filter .3s;cursor:pointer;}
+button:hover{transform:translateY(-1px);filter:brightness(1.04);}
+button:active{transform:scale(.94);}
+.bg-amber-500,.bg-amber-600{background:linear-gradient(135deg,#fbbf24,#f97316) !important;color:#2a1600 !important;
+  box-shadow:0 8px 20px -8px rgba(249,115,22,.7), inset 0 1px 0 rgba(255,255,255,.5);}
+.bg-brand-900:not(aside){background:linear-gradient(135deg,#2a2370,#4c35c7) !important;box-shadow:0 8px 20px -8px rgba(76,53,199,.7);}
+.bg-emerald-600{background:linear-gradient(135deg,#34d399,#059669) !important;}
+.bg-rose-600{background:linear-gradient(135deg,#fb7185,#e11d48) !important;}
+
+/* sidebar: dark frosted glass */
+#sidebar{background:linear-gradient(180deg,rgba(28,20,86,.82),rgba(20,16,60,.78)) !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.6);backdrop-filter:blur(26px) saturate(1.6);
+  border-left:1px solid rgba(255,255,255,.18);
+  box-shadow:0 20px 60px -20px rgba(30,20,100,.6);
+  transition:transform .55s var(--ease) !important;}
+@media(min-width:1024px){#sidebar{margin:12px;border-radius:28px;height:calc(100vh - 24px);position:sticky !important;top:12px;border:1px solid rgba(255,255,255,.18);}}
+.nav-link{position:relative;transition:background .35s var(--ease),transform .35s var(--ease),color .3s,box-shadow .35s;}
+.nav-link:hover{transform:translateX(-4px);}
+.nav-link.bg-amber-500{color:#2a1600 !important;transform:translateX(-6px);
+  box-shadow:0 10px 26px -8px rgba(249,115,22,.8), inset 0 1px 0 rgba(255,255,255,.5);animation:navpop .5s var(--spring);}
+@keyframes navpop{from{transform:translateX(0) scale(.94)}to{transform:translateX(-6px) scale(1)}}
+
+/* header */
+header.sticky{background:rgba(255,255,255,.5) !important;-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+  border:1px solid var(--glass-line) !important;border-radius:22px;margin:10px 10px 0;box-shadow:0 10px 30px -14px rgba(60,40,140,.35);}
+@media(min-width:1024px){header.sticky{margin:12px 12px 0 12px;}}
+h1,h2,h3,.text-brand-900,.text-brand-800{color:var(--ink) !important;}
+#topTitle{animation:titlein .5s var(--ease);}
+@keyframes titlein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* view entrance (staggered by JS via --i) */
+.enter{animation:rise .7s var(--ease) both;animation-delay:calc(var(--i,0) * 55ms);}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.975);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+
+/* modals */
+#forcePassModal,#invoiceModal,#barcodeModal{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(30,22,90,.35) !important;}
+#forcePassModal:not(.hidden),#invoiceModal:not(.hidden),#barcodeModal:not(.hidden){animation:fade .35s var(--ease);}
+#forcePassModal:not(.hidden) > div,#invoiceModal:not(.hidden) > div,#barcodeModal:not(.hidden) > div{animation:pop .6s var(--spring);}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+#menuBackdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(30,22,90,.3) !important;animation:fade .3s;}
+
+/* toasts */
+#toastArea > div{animation:toastin .55s var(--spring);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 34px -10px rgba(30,20,100,.5);}
+@keyframes toastin{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+
+/* login */
+#loginScreen{background:transparent !important;}
+#loginScreen > div{border-radius:32px !important;animation:pop .9s var(--spring);}
+#loginBrandSlot{animation:float 4s ease-in-out infinite;}
+@keyframes float{50%{transform:translateY(-6px) rotate(-2deg)}}
+#loginForm > *{animation:rise .7s var(--ease) both;}
+#loginForm > *:nth-child(1){animation-delay:.25s}#loginForm > *:nth-child(2){animation-delay:.33s}#loginForm > *:nth-child(3){animation-delay:.41s}
+
+/* small touches */
+.canva-pill{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(110,90,220,.35);border-radius:8px}
+::selection{background:rgba(245,158,11,.35)}
+@media print{.aurora{display:none !important}.bg-white,.canva-card{background:#fff !important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none !important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}}
+
+</style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- شاشة الدخول -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 sm:p-8 space-y-5 border border-amber-400/30">
+      <div class="text-center space-y-2">
+        <span class="canva-pill bg-amber-100 text-amber-900">HOOK • CANVA EDITION</span>
+        <div id="loginBrandSlot" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-extrabold text-3xl flex items-center justify-center shadow-lg overflow-hidden">
+          H
+        </div>
+        <h1 id="loginTitleText" class="text-2xl font-extrabold text-brand-900">HOOK POS</h1>
+        <p id="loginTaglineText" class="text-xs text-slate-500">أزياء عصرية • جودة تليق بك</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">اسم المستخدم أو كود الموظف</label>
+          <input type="text" id="loginUser" value="" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold bg-slate-50/70" placeholder="أدخل كود الموظف (مثال: EMP-101)" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">كلمة المرور</label>
+          <input type="password" id="loginPass" value="" required class="w-full px-4 py-3 rounded-2xl border border-slate-300 focus:border-amber-500 outline-none text-sm font-bold bg-slate-50/70" placeholder="أدخل كلمة المرور" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 active:scale-[0.99] text-slate-950 font-extrabold text-sm shadow-lg transition">
+          تسجيل الدخول إلى السيستم
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center space-y-1">
+        <p>حسابات النظام: <strong class="text-slate-700">EMP-101</strong> (مدير) • <strong class="text-slate-700">EMP-102</strong> (كاشير)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- التطبيق الرئيسي -->
+  <div id="mainApp" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- القائمة الجانبية -->
+    <aside id="sidebar" class="no-print fixed inset-y-0 right-0 z-40 w-72 max-w-[82vw] bg-brand-900 text-slate-200 flex flex-col transition-transform duration-200 transform translate-x-full lg:translate-x-0 lg:static shadow-2xl">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="sideBrandSlot" class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-lg flex items-center justify-center shrink-0 overflow-hidden">H</div>
+          <div class="min-w-0">
+            <p id="sideStoreName" class="font-extrabold text-white text-sm truncate">HOOK POS</p>
+            <p id="sideBranchLabel" class="text-[11px] text-amber-300 font-bold truncate">الفرع الرئيسي</p>
+          </div>
+        </div>
+        <button type="button" id="closeMenuBtn" class="lg:hidden p-2 rounded-lg bg-white/10 text-white text-xs font-bold">✕</button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+        <button type="button" data-tab="dashboard" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950">
+          <span>📊</span><span>لوحة التحكم</span>
+        </button>
+        <button type="button" data-tab="pos" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>🛒</span><span>الكاشير والوردية</span>
+        </button>
+        <button type="button" data-tab="inventory" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>👕</span><span>المخزون وباركود القطع</span>
+        </button>
+        <button type="button" data-tab="branches" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>🏪</span><span>إدارة الفروع والتحويلات</span>
+        </button>
+        <button type="button" data-tab="returns" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>🔁</span><span>المرتجعات والاستبدال</span>
+        </button>
+        <button type="button" data-tab="customers" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>👥</span><span>العملاء والآجل</span>
+        </button>
+        <button type="button" data-tab="staff" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>🛡️</span><span>الموظفون والمرتبات</span>
+        </button>
+        <button type="button" data-tab="reports" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>📈</span><span>المصروفات والأرباح</span>
+        </button>
+        <button type="button" data-tab="audit" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>🛡️</span><span>سجل النشاط</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-white/10">
+          <span>⚙️</span><span>الإعدادات والنسخ الاحتياطي</span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-white/10 space-y-2">
+        <div class="text-xs bg-white/5 rounded-xl p-2.5">
+          <p id="sideUserName" class="font-bold text-white">المستخدم</p>
+          <p id="sideUserRole" class="text-[11px] text-amber-300">الصلاحية</p>
+        </div>
+        <button type="button" id="logoutBtn" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold">
+          تسجيل الخروج
+        </button>
+      </div>
+    </aside>
+
+    <!-- تغطية الموبايل -->
+    <div id="menuBackdrop" class="no-print fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden"></div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="no-print sticky top-0 z-20 bg-white border-b border-slate-200 px-3 sm:px-5 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" id="openMenuBtn" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-brand-900 font-extrabold text-base shrink-0">☰</button>
+          <h2 id="topTitle" class="text-sm sm:text-lg font-extrabold text-brand-900 truncate">لوحة التحكم</h2>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="offlineStatusBadge" class="hidden sm:inline-flex px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">متصل</span>
+          <select id="branchSwitcher" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-brand-900 outline-none max-w-[130px] sm:max-w-none"></select>
+          <button type="button" onclick="goTab('pos')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">
+            + بيع
+          </button>
+        </div>
+      </header>
+
+      <div id="toastArea" class="no-print fixed bottom-4 left-4 right-4 sm:right-auto sm:left-5 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+      <main id="viewContainer" class="flex-1 p-3 sm:p-6 space-y-5 max-w-[1400px] w-full mx-auto"></main>
+    </div>
+  </div>
+
+  <!-- نافذة إلزامية لتغيير كلمة المرور الافتراضية عند أول دخول -->
+  <div id="forcePassModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-amber-400/50">
+      <div class="p-4 bg-brand-900 text-white">
+        <span class="canva-pill bg-amber-400 text-slate-950">SECURITY CHECK • FIRST LOGIN</span>
+        <h3 class="text-base font-extrabold mt-1">تغيير كلمة المرور الافتراضية مطلوب</h3>
+        <p class="text-[11px] text-slate-300 mt-0.5">حسابك يستخدم كلمة المرور الافتراضية. عيّن كلمة مرور جديدة لحماية النظام.</p>
+      </div>
+      <form id="forcePassForm" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">كلمة المرور الجديدة (4 أحرف أو أرقام فأكثر)</label>
+          <input type="password" id="forcedNewPass" required minlength="4" placeholder="أدخل كلمة مرور جديدة" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة</label>
+          <input type="password" id="forcedConfirmPass" required minlength="4" placeholder="أعد كتابة كلمة المرور" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm">
+          حفظ كلمة المرور والدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الفاتورة العصرية (Canva Style) -->
+  <div id="invoiceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-3 sm:p-4">
+    <div id="invoicePrintBox" class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200 print-only-box">
+      <div id="invoiceBody" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto"></div>
+      <div class="no-print p-3.5 bg-slate-50 border-t border-slate-200 space-y-2.5">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">رقم واتساب العميل قبل الإرسال (اختياري)</label>
+          <input type="tel" id="waPhoneEdit" placeholder="مثال: 01012345678" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold" />
+        </div>
+        <div class="flex flex-wrap gap-2 justify-end">
+          <button type="button" onclick="sendInvoiceWA()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">💬 واتساب</button>
+          <button type="button" onclick="copyInvoiceSummary()" class="px-3.5 py-2 rounded-xl bg-brand-800 text-white text-xs font-bold">📋 نسخ</button>
+          <button type="button" onclick="triggerInvoicePrint('standard')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">🖨️ طباعة</button>
+          <button type="button" onclick="closeInvoiceModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة ملصقات باركود القطع -->
+  <div id="barcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl overflow-hidden border border-slate-200 print-only-box">
+      <div class="no-print p-4 bg-brand-900 text-white flex items-center justify-between">
+        <div>
+          <span class="canva-pill bg-amber-400 text-slate-950">PIECE LABELS • BARCODE</span>
+          <h3 class="text-base font-extrabold mt-1">توليد وطباعة باركود كل قطعة</h3>
+        </div>
+        <button type="button" onclick="closeBarcodeModal()" class="px-3 py-1 rounded-xl bg-white/10 text-xs font-bold">✕ إغلاق</button>
+      </div>
+      <div id="barcodeBody" class="p-5 space-y-4 max-h-[75vh] overflow-y-auto"></div>
+      <div class="no-print p-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap gap-2 justify-end">
+        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">🖨️ طباعة الملصقات</button>
+        <button type="button" onclick="closeBarcodeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'hook_pos_store_v1';
+    const LEGACY_STORAGE_KEYS = [
+      'hook_pos_canva_v2',
+      'hook_pos_canva_v1',
+      'hook_mobile_pos_v1',
+      'hook_pos_v1',
+      'hook_pos_data',
+      'hook_clothing_pos_state'
+    ];
+    let savedRaw = null;
+    let memoryBackup = '';
+    let currentUser = null;
+    let activeTab = 'dashboard';
+    let cart = [];
+    let heldCarts = [];
+    let draft = {};
+    let lastInvoice = null;
+    let cameraStream = null;
+    let barcodeDetector = null;
+    let barcodeScanTimer = null;
+    let barcodePlan = {};
+    let invSearch = '';
+    let posSearch = '';
+    let editingProductId = null;
+    let printPaperMode = 'standard';
+
+    const DEFAULT_DATA = {
+      settings: {
+        storeName: 'HOOK',
+        tagline: 'أزياء عصرية • جودة تليق بك',
+        note: 'الاستبدال خلال 14 يوماً بالفاتورة وبحالة الأصل • أهلاً بك في HOOK',
+        waFooter: 'شكراً لتسوقك من متجر HOOK للملابس ✨',
+        lowStockThreshold: 5,
+        licenseCode: 'HOOK-PRO-2026',
+        logoDataUrl: ''
+      },
+      branches: [
+        { id: 'BR-1', name: 'الفرع الرئيسي', code: 'MAIN', address: 'الشارع الرئيسي' },
+        { id: 'BR-2', name: 'فرع المول', code: 'MALL', address: 'الطابق الأول' }
+      ],
+      activeBranchId: 'BR-1',
+      staff: [
+        {
+          id: 'S1',
+          name: 'أدمن HOOK',
+          code: 'EMP-101',
+          pass: '1234',
+          mustChangePass: true,
+          role: 'مدير المتجر',
+          baseSalary: 5500,
+          commissionRate: 3,
+          perms: { pos: true, inventory: true, branches: true, returns: true, customers: true, staff: true, reports: true, audit: true, settings: true }
+        },
+        {
+          id: 'S2',
+          name: 'كاشير الفرع',
+          code: 'EMP-102',
+          pass: '1234',
+          mustChangePass: true,
+          role: 'كاشير',
+          baseSalary: 3500,
+          commissionRate: 2,
+          perms: { pos: true, inventory: false, branches: false, returns: true, customers: true, staff: false, reports: false, audit: false, settings: false }
+        }
+      ],
+      products: [
+      ],
+      customers: [
+        { id: 'C1', name: 'عميل نقدي', phone: '', balanceDue: 0 }
+      ],
+      invoices: [],
+      returns: [],
+      expenses: [],
+      shifts: [],
+      transfers: [],
+      stocktakes: [],
+      auditLogs: [],
+      attendance: [],
+      paidSalaries: []
+    };
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function safeGetStorage(key) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null && val !== '') return val;
+      } catch (_) {}
+      if (key === STORAGE_KEY && memoryBackup) return memoryBackup;
+      return null;
+    }
+
+    function safeSetStorage(serialized, key = STORAGE_KEY) {
+      if (key === STORAGE_KEY) memoryBackup = serialized;
+      try {
+        localStorage.setItem(key, serialized);
+      } catch (_) {}
+    }
+
+    function normalizeLegacyPayload(rawObj) {
+      const def = cloneDefault();
+      const source = rawObj && typeof rawObj === 'object' ? rawObj : {};
+      const oldSettings = source.settings && typeof source.settings === 'object' ? source.settings : {};
+      const oldBranches = Array.isArray(source.branches) && source.branches.length ? source.branches : def.branches;
+      const defaultBranchId = source.activeBranchId || source.currentBranchId || oldBranches[0].id;
+
+      const oldProducts = Array.isArray(source.products)
+        ? source.products.map((p, idx) => ({
+            ...p,
+            id: p.id || `P-MIG-${idx + 1}`,
+            branchId: p.branchId || defaultBranchId,
+            sku: p.sku || p.barcode || `HK-${100 + idx}`,
+            name: p.name || p.title || 'صنف ملابس',
+            size: p.size || 'L',
+            color: p.color || 'متنوع',
+            price: Number(p.price ?? p.sellPrice ?? 0),
+            cost: Number(p.cost ?? p.costPrice ?? 0),
+            stock: Number(p.stock ?? p.qty ?? 0)
+          }))
+        : def.products;
+
+      const oldCustomers = Array.isArray(source.customers) && source.customers.length
+        ? source.customers.map((c, idx) => ({
+            ...c,
+            id: c.id || `C-MIG-${idx + 1}`,
+            name: c.name || 'عميل',
+            phone: c.phone || '',
+            balanceDue: Number(c.balanceDue ?? c.due ?? 0)
+          }))
+        : def.customers;
+
+      const oldStaff = Array.isArray(source.staff) && source.staff.length
+        ? source.staff.map((s, idx) => {
+            const role = s.role || 'كاشير';
+            const isAdmin = role === 'مدير المتجر';
+            return {
+              ...s,
+              id: s.id || `S-MIG-${idx + 1}`,
+              name: s.name || `موظف ${idx + 1}`,
+              code: s.code || `EMP-${101 + idx}`,
+              pass: String(s.pass || s.password || '1234'),
+              mustChangePass: Boolean(s.mustChangePass || String(s.pass || s.password || '1234') === '1234'),
+              role,
+              baseSalary: Number(s.baseSalary ?? s.salary ?? 3500),
+              commissionRate: Number(s.commissionRate ?? s.commission ?? 2),
+              perms: s.perms || (isAdmin
+                ? { pos: true, inventory: true, branches: true, returns: true, customers: true, staff: true, reports: true, audit: true, settings: true }
+                : { pos: true, inventory: false, branches: false, returns: true, customers: true, staff: false, reports: false, audit: false, settings: false })
+            };
+          })
+        : def.staff;
+
+      return {
+        ...def,
+        ...source,
+        settings: {
+          ...def.settings,
+          ...oldSettings,
+          storeName: oldSettings.storeName || oldSettings.store_name || oldSettings.shopName || def.settings.storeName,
+          tagline: oldSettings.tagline || oldSettings.subTitle || def.settings.tagline,
+          note: oldSettings.note || oldSettings.invoiceNote || oldSettings.invoice_note || def.settings.note,
+          waFooter: oldSettings.waFooter || oldSettings.whatsappFooter || def.settings.waFooter,
+          lowStockThreshold: Number(oldSettings.lowStockThreshold ?? oldSettings.lowStock ?? def.settings.lowStockThreshold),
+          logoDataUrl: oldSettings.logoDataUrl || oldSettings.logo || ''
+        },
+        branches: oldBranches,
+        activeBranchId: defaultBranchId,
+        staff: oldStaff,
+        products: oldProducts,
+        customers: oldCustomers,
+        invoices: Array.isArray(source.invoices) ? source.invoices : [],
+        returns: Array.isArray(source.returns) ? source.returns : [],
+        expenses: Array.isArray(source.expenses) ? source.expenses : [],
+        shifts: Array.isArray(source.shifts) ? source.shifts : [],
+        transfers: Array.isArray(source.transfers) ? source.transfers : [],
+        stocktakes: Array.isArray(source.stocktakes) ? source.stocktakes : [],
+        auditLogs: Array.isArray(source.auditLogs) ? source.auditLogs : [],
+        attendance: Array.isArray(source.attendance) ? source.attendance : [],
+        paidSalaries: Array.isArray(source.paidSalaries) ? source.paidSalaries : []
+      };
+    }
+
+    function migrateLegacyStorageIfNeeded() {
+      const currentRaw = safeGetStorage(STORAGE_KEY);
+      if (currentRaw !== null && currentRaw !== '') return currentRaw;
+
+      for (const oldKey of LEGACY_STORAGE_KEYS) {
+        const oldRaw = safeGetStorage(oldKey);
+        if (oldRaw) {
+          try {
+            const parsedOld = JSON.parse(oldRaw);
+            const normalized = normalizeLegacyPayload(parsedOld);
+            const migratedStr = JSON.stringify(normalized);
+            safeSetStorage(migratedStr, STORAGE_KEY);
+            return migratedStr;
+          } catch (_) {}
+        }
+      }
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k === STORAGE_KEY || !k.toLowerCase().includes('hook')) continue;
+          const rawVal = localStorage.getItem(k);
+          if (!rawVal) continue;
+          const parsedAny = JSON.parse(rawVal);
+          if (parsedAny && (Array.isArray(parsedAny.products) || Array.isArray(parsedAny.invoices) || Array.isArray(parsedAny.staff))) {
+            const normalized = normalizeLegacyPayload(parsedAny);
+            const migratedStr = JSON.stringify(normalized);
+            safeSetStorage(migratedStr, STORAGE_KEY);
+            return migratedStr;
+          }
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    function loadDB() {
+      const def = cloneDefault();
+      try {
+        savedRaw = migrateLegacyStorageIfNeeded();
+        if (savedRaw === null) return def;
+        const parsed = normalizeLegacyPayload(JSON.parse(savedRaw));
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          branches: Array.isArray(parsed.branches) && parsed.branches.length ? parsed.branches : def.branches,
+          staff: Array.isArray(parsed.staff) && parsed.staff.length ? parsed.staff : def.staff,
+          products: Array.isArray(parsed.products) ? parsed.products : def.products,
+          customers: Array.isArray(parsed.customers) && parsed.customers.length ? parsed.customers : def.customers,
+          invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+          returns: Array.isArray(parsed.returns) ? parsed.returns : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+          shifts: Array.isArray(parsed.shifts) ? parsed.shifts : [],
+          transfers: Array.isArray(parsed.transfers) ? parsed.transfers : [],
+          stocktakes: Array.isArray(parsed.stocktakes) ? parsed.stocktakes : [],
+          auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
+          attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
+          paidSalaries: Array.isArray(parsed.paidSalaries) ? parsed.paidSalaries : []
+        };
+      } catch (_) {
+        return def;
+      }
+    }
+
+    let db = loadDB();
+
+    function saveDB() {
+      const serialized = JSON.stringify(db);
+      safeSetStorage(serialized);
+      savedRaw = serialized;
+    }
+
+    function logActivity(action, details = '') {
+      try {
+        if (!Array.isArray(db.auditLogs)) db.auditLogs = [];
+        db.auditLogs.push({
+          id: `AUD-${Date.now().toString().slice(-5)}`,
+          at: `${today()} ${nowTime()}`,
+          actor: currentUser ? `${esc(currentUser.name)} (${esc(currentUser.role)})` : 'النظام',
+          branch: branchName(db.activeBranchId),
+          action,
+          details
+        });
+        if (db.auditLogs.length > 300) db.auditLogs = db.auditLogs.slice(-300);
+      } catch (_) {}
+    }
+
+    function escapeCsvCell(val) {
+      const s = String(val ?? '');
+      const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    }
+
+    function exportToCSV(filename, headers, rows) {
+      try {
+        const lines = [
+          headers.map(escapeCsvCell).join(','),
+          ...rows.map(r => r.map(escapeCsvCell).join(','))
+        ];
+        const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+        logActivity('تصدير ملف CSV', `${filename} (${rows.length} سجل)`);
+        saveDB();
+        toast(`تم تصدير ${filename} بنجاح`);
+      } catch (_) {
+        toast('تعذر تصدير ملف CSV', 'error');
+      }
+    }
+
+    function triggerInvoicePrint(mode = 'standard') {
+      printPaperMode = mode;
+      const box = document.getElementById('invoicePrintBox');
+      if (box) {
+        box.style.maxWidth = mode === 'thermal80' ? '80mm' : '28rem';
+        box.style.width = mode === 'thermal80' ? '80mm' : '100%';
+      }
+      window.print();
+    }
+
+    function syncNetworkBadge() {
+      const badge = document.getElementById('offlineStatusBadge');
+      if (!badge) return;
+      const online = navigator.onLine !== false;
+      badge.textContent = online ? 'متصل' : 'وضع أوفلاين (محلي)';
+      badge.className = online
+        ? 'hidden sm:inline-flex px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200'
+        : 'hidden sm:inline-flex px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300';
+    }
+
+    window.addEventListener('online', syncNetworkBadge);
+    window.addEventListener('offline', syncNetworkBadge);
+
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function egp(n) {
+      return `${Number(n || 0).toLocaleString('ar-EG')} ج.م`;
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function branchName(id) {
+      return (db.branches.find(b => b.id === id) || db.branches[0] || { name: 'الفرع الرئيسي' }).name;
+    }
+
+    function renderBrandSlot(slotEl, sizeClass = 'text-xl') {
+      if (!slotEl) return;
+      const s = db.settings || DEFAULT_DATA.settings;
+      const initial = esc((s.storeName || 'H').trim().charAt(0).toUpperCase() || 'H');
+      if (s.logoDataUrl) {
+        slotEl.innerHTML = `<img src="${esc(s.logoDataUrl)}" alt="${esc(s.storeName || 'HOOK')}" class="w-full h-full object-cover" />`;
+      } else {
+        slotEl.innerHTML = `<span class="${sizeClass} font-extrabold">${initial}</span>`;
+      }
+    }
+
+    function applyBranding() {
+      const s = db.settings || DEFAULT_DATA.settings;
+      const storeName = s.storeName || 'HOOK';
+      document.title = `${storeName} POS - نظام إدارة متجر الملابس`;
+      renderBrandSlot(document.getElementById('loginBrandSlot'), 'text-3xl');
+      renderBrandSlot(document.getElementById('sideBrandSlot'), 'text-lg');
+      const loginTitle = document.getElementById('loginTitleText');
+      if (loginTitle) loginTitle.textContent = `${storeName} POS`;
+      const loginTag = document.getElementById('loginTaglineText');
+      if (loginTag) loginTag.textContent = s.tagline || 'أزياء عصرية • جودة تليق بك';
+      const sideStore = document.getElementById('sideStoreName');
+      if (sideStore) sideStore.textContent = `${storeName} POS`;
+    }
+
+    function toast(msg, type = 'success') {
+      const box = document.getElementById('toastArea');
+      if (!box) return;
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-brand-900' : 'bg-emerald-600';
+      el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-lg text-xs font-extrabold`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function openMenu() {
+      stopCamera();
+      document.getElementById('sidebar').classList.remove('translate-x-full');
+      document.getElementById('menuBackdrop').classList.remove('hidden');
+    }
+
+    function closeMenu() {
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('menuBackdrop').classList.add('hidden');
+    }
+
+    document.getElementById('openMenuBtn').addEventListener('click', openMenu);
+    document.getElementById('closeMenuBtn').addEventListener('click', closeMenu);
+    document.getElementById('menuBackdrop').addEventListener('click', closeMenu);
+
+    function openForcePassModal() {
+      const m = document.getElementById('forcePassModal');
+      const p1 = document.getElementById('forcedNewPass');
+      const p2 = document.getElementById('forcedConfirmPass');
+      if (p1) p1.value = '';
+      if (p2) p2.value = '';
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeForcePassModal() {
+      const m = document.getElementById('forcePassModal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    function completeLoginSession(userObj) {
+      currentUser = userObj;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      applyBranding();
+      syncHeaderAndNav();
+      syncNetworkBadge();
+      goTab(userObj.perms.pos && userObj.role === 'كاشير' ? 'pos' : 'dashboard');
+      toast(`أهلاً ${esc(userObj.name)}`);
+    }
+
+    document.getElementById('forcePassForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const np = (document.getElementById('forcedNewPass')?.value || '').trim();
+      const cp = (document.getElementById('forcedConfirmPass')?.value || '').trim();
+      if (np.length < 4) {
+        toast('يجب أن تكون كلمة المرور 4 أحرف أو أرقام على الأقل', 'error');
+        return;
+      }
+      if (np !== cp) {
+        toast('كلمتا المرور غير متطابقتين', 'error');
+        return;
+      }
+      if (np === '1234') {
+        toast('اختر كلمة مرور مختلفة عن الافتراضية (1234)', 'error');
+        return;
+      }
+      const pendingId = document.getElementById('forcePassModal')?.dataset?.pendingUserId;
+      const member = db.staff.find(s => s.id === pendingId);
+      if (!member) return;
+      member.pass = np;
+      member.mustChangePass = false;
+      saveDB();
+      closeForcePassModal();
+      completeLoginSession(member);
+      toast('تم تحديث كلمة المرور بنجاح');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim().toLowerCase();
+      const p = document.getElementById('loginPass').value.trim();
+      const found = db.staff.find(s => (s.code.toLowerCase() === u || s.name.toLowerCase() === u) && s.pass === p);
+      if (!found) {
+        toast('بيانات الدخول غير صحيحة', 'error');
+        return;
+      }
+      if (found.pass === '1234' || found.mustChangePass) {
+        const modal = document.getElementById('forcePassModal');
+        if (modal) modal.dataset.pendingUserId = found.id;
+        openForcePassModal();
+        toast('يرجى تغيير كلمة المرور الافتراضية أولاً', 'info');
+        return;
+      }
+      completeLoginSession(found);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      stopCamera();
+      currentUser = null;
+      cart = [];
+      draft = {};
+      heldCarts = [];
+      editingProductId = null;
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('mainApp').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    });
+
+    function syncHeaderAndNav() {
+      if (!currentUser) return;
+      applyBranding();
+      document.getElementById('sideUserName').textContent = `${esc(currentUser.name)} (${esc(currentUser.code)})`;
+      document.getElementById('sideUserRole').textContent = currentUser.role;
+      document.getElementById('sideBranchLabel').textContent = branchName(db.activeBranchId);
+
+      const sel = document.getElementById('branchSwitcher');
+      sel.innerHTML = db.branches.map(b => `<option value="${b.id}" ${b.id === db.activeBranchId ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+      sel.onchange = () => {
+        db.activeBranchId = sel.value;
+        cart = [];
+        draft = {};
+        editingProductId = null;
+        saveDB();
+        syncHeaderAndNav();
+        renderView();
+        toast(`تم التبديل إلى ${esc(branchName(db.activeBranchId))}`, 'info');
+      };
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const tab = btn.dataset.tab;
+        const hasPerm = currentUser.perms && currentUser.perms[tab] !== undefined ? Boolean(currentUser.perms[tab]) : true;
+        const allowed = tab === 'dashboard' || hasPerm;
+        btn.classList.toggle('hidden', !allowed);
+        const active = tab === activeTab;
+        btn.className = `nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+          !allowed ? 'hidden' : active ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:bg-white/10'
+        }`;
+        btn.onclick = () => {
+          goTab(tab);
+          closeMenu();
+        };
+      });
+    }
+
+    const TITLES = {
+      dashboard: 'لوحة التحكم',
+      pos: 'الكاشير والوردية',
+      inventory: 'المخزون وباركود القطع',
+      branches: 'إدارة الفروع والتحويلات',
+      returns: 'المرتجعات والاستبدال',
+      customers: 'العملاء والآجل',
+      staff: 'الموظفون والمرتبات',
+      reports: 'المصروفات والأرباح',
+      audit: 'سجل النشاط والمراقبة',
+      settings: 'الإعدادات والنسخ الاحتياطي'
+    };
+
+    function goTab(tab) {
+      if (currentUser && tab !== 'dashboard' && currentUser.perms && currentUser.perms[tab] === false) {
+        toast('ليس لديك صلاحية لفتح هذه الشاشة', 'error');
+        return;
+      }
+      stopCamera();
+      activeTab = tab;
+      document.getElementById('topTitle').textContent = TITLES[tab] || 'HOOK POS';
+      syncHeaderAndNav();
+      renderView();
+    }
+
+    function renderView() {
+      const container = document.getElementById('viewContainer');
+      if (!container) return;
+      if (activeTab === 'dashboard') container.innerHTML = viewDashboard();
+      else if (activeTab === 'pos') { container.innerHTML = viewPOS(); bindPOS(); }
+      else if (activeTab === 'inventory') { container.innerHTML = viewInventory(); bindInventory(); }
+      else if (activeTab === 'branches') { container.innerHTML = viewBranches(); bindBranches(); }
+      else if (activeTab === 'returns') { container.innerHTML = viewReturns(); bindReturns(); }
+      else if (activeTab === 'customers') { container.innerHTML = viewCustomers(); bindCustomers(); }
+      else if (activeTab === 'staff') { container.innerHTML = viewStaff(); bindStaff(); }
+      else if (activeTab === 'reports') { container.innerHTML = viewReports(); bindReports(); }
+      else if (activeTab === 'audit') { container.innerHTML = viewAudit(); }
+      else if (activeTab === 'settings') { container.innerHTML = viewSettings(); bindSettings(); }
+    }
+
+    function viewDashboard() {
+      const bProds = db.products.filter(p => p.branchId === db.activeBranchId);
+      const bInvs = db.invoices.filter(i => i.branchId === db.activeBranchId);
+      const bRets = db.returns.filter(r => r.branchId === db.activeBranchId);
+      const bExp = db.expenses.filter(e => e.branchId === db.activeBranchId);
+      const sales = bInvs.reduce((s, i) => s + Number(i.total || 0), 0);
+      const refunds = bRets.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const exp = bExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const cogs = bInvs.reduce((sum, inv) => sum + (inv.items || []).reduce((ls, item) => {
+        const prod = db.products.find(p => p.id === item.productId) || db.products.find(p => p.sku === item.sku);
+        return ls + (Number(prod?.cost || 0) * Number(item.qty || 0));
+      }, 0), 0);
+      const netProfit = sales - refunds - cogs - exp;
+      const units = bProds.reduce((s, p) => s + Number(p.stock || 0), 0);
+      const dueTotal = db.customers.reduce((s, c) => s + Number(c.balanceDue || 0), 0);
+      const lowThreshold = Number(db.settings?.lowStockThreshold ?? 5);
+      const lowStockCount = bProds.filter(p => Number(p.stock || 0) <= lowThreshold).length;
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">مبيعات (${esc(branchName(db.activeBranchId))})</p>
+            <p class="text-xl font-extrabold text-brand-900 mt-1">${egp(sales)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">مرتجعات الفرع: ${egp(refunds)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">المصروفات</p>
+            <p class="text-xl font-extrabold text-rose-600 mt-1">${egp(exp)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">ديون آجلة: ${egp(dueTotal)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">صافي الربح بعد التكلفة والمرتجعات</p>
+            <p class="text-xl font-extrabold ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">${egp(netProfit)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">تكلفة البضاعة: ${egp(cogs)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">قطع المخزون</p>
+            <p class="text-xl font-extrabold text-amber-600 mt-1">${units} قطعة</p>
+            <p class="text-[11px] ${lowStockCount > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'} mt-1">تنبيه نواقص (≤ ${lowThreshold}): ${lowStockCount} صنف</p>
+          </div>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">أحدث الفواتير (${bInvs.length})</h3>
+            <button type="button" onclick="goTab('pos')" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">فاتورة جديدة</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead><tr class="border-b text-slate-500"><th class="py-2 px-2">رقم الفاتورة</th><th class="py-2 px-2">العميل</th><th class="py-2 px-2">البائع</th><th class="py-2 px-2">الإجمالي</th><th class="py-2 px-2 text-center">إجراء</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${bInvs.length === 0 ? `<tr><td colspan="5" class="py-6 text-center text-slate-400">لا توجد فواتير بعد</td></tr>` : bInvs.slice().reverse().map(inv => `
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold">${inv.id}</td>
+                    <td class="py-2.5 px-2">${esc(inv.customerName)}</td>
+                    <td class="py-2.5 px-2 text-xs text-slate-600">${inv.cashierName || '-'}</td>
+                    <td class="py-2.5 px-2 font-extrabold text-emerald-700">${egp(inv.total)}</td>
+                    <td class="py-2.5 px-2 text-center"><button type="button" onclick="openInvoice('${inv.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">عرض</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewPOS() {
+      const q = posSearch.trim().toLowerCase();
+      const prods = db.products.filter(p =>
+        p.branchId === db.activeBranchId &&
+        p.stock > 0 &&
+        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || String(p.size || '').toLowerCase().includes(q) || String(p.color || '').toLowerCase().includes(q))
+      );
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const branchHeldCount = heldCarts.filter(h => h.branch === db.activeBranchId).length;
+
+      return `
+        <div class="canva-card flex flex-wrap items-center justify-between gap-2 p-3.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="holdCartBtn" ${cart.length === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-100 disabled:opacity-40 text-xs font-extrabold">⏸️ تعليق السلة</button>
+            ${branchHeldCount > 0 ? `<button type="button" id="resumeCartBtn" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-extrabold">▶️ استرجاع (${branchHeldCount})</button>` : ''}
+            <button type="button" id="camScanBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-extrabold">📷 كاميرا باركود</button>
+            <button type="button" id="closeShiftBtn" class="px-3 py-1.5 rounded-xl bg-brand-900 text-amber-300 text-xs font-extrabold">🔒 تقفيل الوردية</button>
+          </div>
+          <input type="text" id="posSearchInput" value="${posSearch}" placeholder="🔍 بحث سريع في الكاشير (اسم، كود، مقاس، لون)..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold outline-none" />
+        </div>
+
+        <div id="camBox" class="hidden canva-card p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+            <span id="camStatus">وجّه الكاميرا نحو باركود القطعة أو أدخل الكود</span>
+            <button type="button" onclick="stopCamera()" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 text-xs font-bold">إيقاف</button>
+          </div>
+          <video id="camVideo" autoplay playsinline class="w-full max-h-56 rounded-xl bg-black object-cover"></video>
+          <div class="flex gap-2">
+            <input type="text" id="manualSkuScan" placeholder="امسح الباركود أو اكتب الكود مثل HK-101 أو HK-101-01" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+            <button type="button" id="addSkuScanBtn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">إضافة</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${prods.length === 0 ? `<div class="col-span-full canva-card p-6 text-center text-xs text-slate-400">لا توجد أصناف مطابقة للبحث في هذا الفرع</div>` : prods.map(p => `
+              <button type="button" onclick="addCart('${p.id}')" class="canva-card text-right p-4 hover:border-amber-500 transition space-y-1">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 font-bold">
+                  <span class="font-mono">${esc(p.sku)}</span>
+                  <span>متاح: ${p.stock}</span>
+                </div>
+                <p class="font-extrabold text-brand-900 text-sm">${esc(p.name)}</p>
+                <p class="text-xs text-slate-500">${esc(p.size)} • ${esc(p.color)}</p>
+                <p class="text-sm font-extrabold text-emerald-700 pt-1">${egp(p.price)}</p>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="canva-card p-4 space-y-3 h-fit">
+            <h3 class="font-extrabold text-brand-900 text-sm">سلة البيع (${cart.length})</h3>
+            <div class="space-y-2 max-h-60 overflow-y-auto">
+              ${cart.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">اختر صنفاً للبدء</p>` : cart.map(item => `
+                <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl text-xs">
+                  <div>
+                    <p class="font-bold text-slate-800">${esc(item.name)}</p>
+                    <p class="text-emerald-700 font-bold">${egp(item.price * item.qty)}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="chgQty('${item.productId}', -1)" class="w-6 h-6 rounded-lg bg-slate-200 font-extrabold">-</button>
+                    <span class="font-extrabold px-1">${item.qty}</span>
+                    <button type="button" onclick="chgQty('${item.productId}', 1)" class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-extrabold">+</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="space-y-2 pt-2 border-t text-xs">
+              <select id="posCust" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                ${db.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+              </select>
+              <select id="posPay" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+                <option value="كاش">كاش</option>
+                <option value="فيزا">فيزا</option>
+                <option value="آجل">آجل</option>
+              </select>
+              <input type="number" id="posDisc" min="0" value="0" placeholder="خصم (ج.م)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+            </div>
+
+            <div class="flex items-center justify-between font-extrabold text-base text-brand-900 pt-2 border-t">
+              <span>الإجمالي</span>
+              <span id="posTotalLbl" class="text-emerald-700">${egp(total)}</span>
+            </div>
+
+            <button type="button" id="payBtn" ${cart.length === 0 ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-extrabold text-sm">
+              إتمام الفاتورة
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function addCart(prodId) {
+      const p = db.products.find(x => x.id === prodId && x.branchId === db.activeBranchId);
+      if (!p || p.stock <= 0) return;
+      const ex = cart.find(i => i.productId === prodId);
+      if (ex) {
+        if (ex.qty >= p.stock) {
+          toast('وصلت للحد المتاح في المخزون', 'error');
+          return;
+        }
+        ex.qty += 1;
+      } else {
+        cart.push({ productId: p.id, sku: p.sku, name: p.name, size: p.size, color: p.color, price: p.price, qty: 1 });
+      }
+      renderView();
+    }
+
+    function chgQty(prodId, d) {
+      const idx = cart.findIndex(i => i.productId === prodId);
+      if (idx === -1) return;
+      const p = db.products.find(x => x.id === prodId);
+      const next = cart[idx].qty + d;
+      if (next <= 0) cart.splice(idx, 1);
+      else if (p && next > p.stock) toast('الكمية تتجاوز المخزون المتاح', 'error');
+      else cart[idx].qty = next;
+      renderView();
+    }
+
+    function matchAndAddSku(rawCode) {
+      const clean = String(rawCode || '').trim().toLowerCase();
+      if (!clean) return false;
+      const prod = db.products.find(p => {
+        if (p.branchId !== db.activeBranchId || p.stock <= 0) return false;
+        const skuLow = String(p.sku || '').toLowerCase();
+        return skuLow === clean || clean.startsWith(skuLow + '-');
+      });
+      if (!prod) {
+        toast(`لم يتم العثور على صنف بالكود: ${rawCode}`, 'error');
+        return false;
+      }
+      addCart(prod.id);
+      posSearch = '';
+      toast(`تمت إضافة ${esc(prod.name)} (${esc(prod.sku)})`);
+      return true;
+    }
+
+    async function startCamera() {
+      const box = document.getElementById('camBox');
+      const vid = document.getElementById('camVideo');
+      const st = document.getElementById('camStatus');
+      if (box) box.classList.remove('hidden');
+      try {
+        if ('BarcodeDetector' in window) {
+          barcodeDetector = new BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code'] });
+        }
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          if (vid) vid.srcObject = cameraStream;
+          if (st) st.textContent = barcodeDetector ? 'جاري المسح التلقائي للباركود...' : 'الكاميرا تعمل • أدخل أو امسح الكود';
+          if (barcodeDetector && vid) {
+            barcodeScanTimer = setInterval(async () => {
+              if (!cameraStream || vid.readyState < 2) return;
+              try {
+                const codes = await barcodeDetector.detect(vid);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  const val = codes[0].rawValue.trim();
+                  if (matchAndAddSku(val)) {
+                    stopCamera();
+                  }
+                }
+              } catch (_) {}
+            }, 600);
+          }
+        }
+      } catch (_) {
+        toast('يمكنك إدخال الكود يدوياً في الخانة المخصصة', 'info');
+      }
+    }
+
+    function stopCamera() {
+      if (barcodeScanTimer) {
+        clearInterval(barcodeScanTimer);
+        barcodeScanTimer = null;
+      }
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      const box = document.getElementById('camBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    function bindPOS() {
+      for (const id of ['posCust', 'posPay', 'posDisc']) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (draft[id] !== undefined) el.value = draft[id];
+        el.oninput = el.onchange = () => {
+          draft[id] = el.value;
+          updateTotal();
+        };
+      }
+
+      function updateTotal() {
+        const sub = cart.reduce((sum, line) => sum + line.qty * line.price, 0);
+        const lbl = document.getElementById('posTotalLbl');
+        if (lbl) lbl.textContent = egp(Math.max(0, sub - Number(draft.posDisc || 0)));
+      }
+      updateTotal();
+
+      const posSearchEl = document.getElementById('posSearchInput');
+      if (posSearchEl) {
+        posSearchEl.addEventListener('input', e => {
+          posSearch = e.target.value;
+          const len = posSearch.length;
+          renderView();
+          const nextEl = document.getElementById('posSearchInput');
+          if (nextEl) {
+            nextEl.focus();
+            nextEl.setSelectionRange(len, len);
+          }
+        });
+        posSearchEl.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            matchAndAddSku(posSearchEl.value);
+          }
+        });
+      }
+
+      document.getElementById('camScanBtn')?.addEventListener('click', startCamera);
+      document.getElementById('addSkuScanBtn')?.addEventListener('click', () => {
+        const code = (document.getElementById('manualSkuScan')?.value || '').trim();
+        if (matchAndAddSku(code)) stopCamera();
+      });
+
+      document.getElementById('holdCartBtn')?.addEventListener('click', () => {
+        if (!cart.length) return;
+        heldCarts.push({ cart: JSON.parse(JSON.stringify(cart)), draft: { ...draft }, branch: db.activeBranchId });
+        cart = [];
+        draft = {};
+        toast('تم تعليق السلة', 'info');
+        renderView();
+      });
+
+      document.getElementById('resumeCartBtn')?.addEventListener('click', () => {
+        if (!heldCarts.length) return;
+        if (cart.length) {
+          toast('علّق السلة الحالية أولاً', 'error');
+          return;
+        }
+        const index = heldCarts.findLastIndex(h => h.branch === db.activeBranchId);
+        if (index < 0) {
+          toast('لا توجد سلة معلقة لهذا الفرع', 'info');
+          return;
+        }
+        const restored = heldCarts.splice(index, 1)[0];
+        cart = restored.cart;
+        draft = restored.draft || {};
+        toast('تم استرجاع السلة', 'success');
+        renderView();
+      });
+
+      document.getElementById('closeShiftBtn')?.addEventListener('click', () => {
+        const seqOf = i => Number(/^INV-(\d+)$/.exec(i.id)?.[1] || 0);
+        const lastShift = db.shifts.slice().reverse().find(s => s.branchId === db.activeBranchId);
+        const fromSeq = lastShift ? Number(lastShift.uptoInv || 0) : 0;
+        const bInvs = db.invoices.filter(i => i.branchId === db.activeBranchId && seqOf(i) > fromSeq);
+        if (!bInvs.length) {
+          toast('لا توجد مبيعات جديدة منذ آخر تقفيل', 'info');
+          return;
+        }
+        const uptoInv = bInvs.reduce((m, i) => Math.max(m, seqOf(i)), fromSeq);
+        const cash = bInvs.filter(i => i.pay === 'كاش').reduce((s, i) => s + i.total, 0);
+        const card = bInvs.filter(i => i.pay === 'فيزا').reduce((s, i) => s + i.total, 0);
+        const credit = bInvs.filter(i => i.pay === 'آجل').reduce((s, i) => s + i.total, 0);
+        db.shifts.push({ id: `SH-${Date.now().toString().slice(-4)}`, date: today(), branch: branchName(db.activeBranchId), branchId: db.activeBranchId, uptoInv, cash, card, credit });
+        saveDB();
+        toast(`تم تقفيل الوردية: كاش ${egp(cash)} • فيزا ${egp(card)}`, 'success');
+      });
+
+      document.getElementById('payBtn')?.addEventListener('click', () => {
+        if (!cart.length) return;
+        const invalid = cart.some(item => {
+          const p = db.products.find(x => x.id === item.productId);
+          return !p || p.branchId !== db.activeBranchId || !Number.isSafeInteger(item.qty) || item.qty < 1 || p.stock < item.qty;
+        });
+        if (invalid) {
+          toast('راجع الفرع والكميات المتاحة قبل اعتماد البيع', 'error');
+          return;
+        }
+
+        const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+        const disc = Math.max(0, Math.min(sub, Number(document.getElementById('posDisc')?.value || 0)));
+        const total = sub - disc;
+        const cust = db.customers.find(c => c.id === document.getElementById('posCust')?.value) || db.customers[0];
+        const pay = document.getElementById('posPay')?.value || 'كاش';
+        if (pay === 'آجل' && (!cust || cust.id === 'C1')) {
+          toast('البيع الآجل يتطلب اختيار عميل مسجل (غير العميل النقدي)', 'error');
+          return;
+        }
+
+        cart.forEach(item => {
+          const p = db.products.find(x => x.id === item.productId);
+          if (p) p.stock = Math.max(0, p.stock - item.qty);
+        });
+
+        const nextSeq = db.invoices.reduce((n, i) => Math.max(n, Number(/^INV-(\d+)$/.exec(i.id)?.[1] || 0)), 999) + 1;
+        const inv = {
+          id: `INV-${nextSeq}`,
+          date: today(),
+          branchId: db.activeBranchId,
+          customerId: cust?.id || 'C1',
+          customerName: cust ? cust.name : 'عميل نقدي',
+          customerPhone: cust ? cust.phone : '',
+          cashierId: currentUser?.id || '',
+          cashierName: currentUser?.name || 'الكاشير',
+          pay,
+          sub,
+          disc,
+          total,
+          items: JSON.parse(JSON.stringify(cart))
+        };
+
+        if (pay === 'آجل' && cust) {
+          cust.balanceDue = Number((Number(cust.balanceDue || 0) + total).toFixed(2));
+        }
+
+        db.invoices.push(inv);
+        logActivity('إصدار فاتورة بيع', `${inv.id} • ${esc(inv.customerName)} • ${egp(inv.total)} (${esc(inv.pay)})`);
+        cart = [];
+        draft = {};
+        saveDB();
+        renderView();
+        openInvoice(inv.id);
+      });
+    }
+
+    function viewInventory() {
+      const q = invSearch.trim().toLowerCase();
+      const allBranchProds = db.products.filter(p => p.branchId === db.activeBranchId);
+      const list = allBranchProds.filter(p =>
+        !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || String(p.size || '').toLowerCase().includes(q) || String(p.color || '').toLowerCase().includes(q)
+      );
+      const editItem = editingProductId ? allBranchProds.find(p => p.id === editingProductId) : null;
+      const stocktakes = (db.stocktakes || []).filter(st => st.branchId === db.activeBranchId);
+
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">إضافة صنف جديد (${esc(branchName(db.activeBranchId))})</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportInventoryCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📊 تصدير المخزون CSV</button>
+              <button type="button" onclick="openBarcodeModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">🏷️ باركود وملصقات القطع</button>
+            </div>
+          </div>
+          <form id="addProdForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-8 gap-2.5 text-xs">
+            <input type="text" id="pName" required placeholder="اسم الصنف" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="pSku" placeholder="الكود (تلقائي إذا فارغ)" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="pSize" value="L" placeholder="المقاس" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="pColor" value="أسود" placeholder="اللون" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="number" id="pCost" min="0" value="0" placeholder="سعر التكلفة" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="number" id="pPrice" required min="1" placeholder="سعر البيع" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="number" id="pStock" required min="1" value="10" placeholder="الكمية" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold">+ إضافة</button>
+          </form>
+        </div>
+
+        ${editItem ? `
+          <div class="canva-card p-4 sm:p-5 space-y-3 border-2 border-amber-400">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-brand-900 text-sm">✏️ تعديل الصنف: ${esc(editItem.name)} (${esc(editItem.sku)})</h4>
+              <button type="button" onclick="cancelEditProduct()" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إلغاء</button>
+            </div>
+            <form id="editProdForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 text-xs">
+              <input type="text" id="epName" required value="${esc(editItem.name)}" placeholder="اسم الصنف" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <input type="text" id="epSize" value="${editItem.size || 'L'}" placeholder="المقاس" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <input type="text" id="epColor" value="${editItem.color || 'أسود'}" placeholder="اللون" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <input type="number" id="epCost" min="0" value="${Number(editItem.cost || 0)}" placeholder="التكلفة" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <input type="number" id="epPrice" required min="1" value="${Number(editItem.price || 0)}" placeholder="سعر البيع" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <input type="number" id="epStock" required min="0" value="${Number(editItem.stock || 0)}" placeholder="الكمية" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              <button type="submit" class="py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-extrabold">💾 حفظ التعديل</button>
+            </form>
+          </div>
+        ` : ''}
+
+        <div class="canva-card p-4 sm:p-5 space-y-3 overflow-x-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-brand-900 text-sm">قائمة الأصناف (${list.length})</h4>
+            <input type="text" id="invSearchBox" value="${invSearch}" placeholder="بحث بالاسم أو الكود..." class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold" />
+          </div>
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead><tr class="border-b text-slate-500"><th class="py-2 px-2">الكود</th><th class="py-2 px-2">الصنف</th><th class="py-2 px-2">المقاس/اللون</th><th class="py-2 px-2">التكلفة</th><th class="py-2 px-2">السعر</th><th class="py-2 px-2">الكمية</th><th class="py-2 px-2 text-center">إجراءات</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              ${list.map(p => `
+                <tr>
+                  <td class="py-2.5 px-2 font-mono font-bold">${esc(p.sku)}</td>
+                  <td class="py-2.5 px-2 font-bold">${esc(p.name)}</td>
+                  <td class="py-2.5 px-2">${esc(p.size)} • ${p.color || '-'}</td>
+                  <td class="py-2.5 px-2 text-slate-500">${egp(p.cost || 0)}</td>
+                  <td class="py-2.5 px-2 font-bold text-emerald-700">${egp(p.price)}</td>
+                  <td class="py-2.5 px-2 font-extrabold">${p.stock}</td>
+                  <td class="py-2.5 px-2 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                    <button type="button" onclick="startEditProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-brand-800 text-white text-xs font-bold">تعديل</button>
+                    <button type="button" onclick="openBarcodeModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300 text-xs font-extrabold">🏷️ ملصقات</button>
+                    <button type="button" onclick="restockProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">+1</button>
+                    <button type="button" onclick="deleteProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">حذف</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">📋 الجرد الفعلي ومقارنة المخزون (${esc(branchName(db.activeBranchId))})</h3>
+          <form id="stocktakeForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <select id="stProdSelect" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${allBranchProds.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.sku)}) • بالنظام: ${p.stock}</option>`).join('')}
+            </select>
+            <input type="number" id="stActualQty" min="0" required placeholder="الكمية الفعلية على الرف" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold cursor-pointer">
+              <input type="checkbox" id="stSyncStock" checked />
+              <span>مطابقة رصيد النظام مع الجرد</span>
+            </label>
+            <button type="submit" ${allBranchProds.length === 0 ? 'disabled' : ''} class="py-2.5 px-4 rounded-xl bg-brand-900 disabled:bg-slate-300 text-amber-300 font-extrabold">اعتماد الجرد</button>
+          </form>
+          ${stocktakes.length > 0 ? `
+            <div class="overflow-x-auto pt-2">
+              <table class="w-full text-right text-xs">
+                <thead><tr class="border-b text-slate-500"><th class="py-2 px-2">التاريخ</th><th class="py-2 px-2">الصنف</th><th class="py-2 px-2">بالنظام</th><th class="py-2 px-2">الفعلي</th><th class="py-2 px-2">الفرق</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${stocktakes.slice().reverse().map(st => `
+                    <tr>
+                      <td class="py-2 px-2">${esc(st.date)}</td>
+                      <td class="py-2 px-2 font-bold">${esc(st.productName)}</td>
+                      <td class="py-2 px-2">${st.systemQty}</td>
+                      <td class="py-2 px-2 font-bold">${st.actualQty}</td>
+                      <td class="py-2 px-2 font-extrabold ${st.diff === 0 ? 'text-emerald-700' : st.diff > 0 ? 'text-amber-700' : 'text-rose-600'}">${st.diff > 0 ? `+${st.diff}` : st.diff}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function exportInventoryCSV() {
+      const list = db.products.filter(p => p.branchId === db.activeBranchId);
+      exportToCSV(
+        `hook-inventory-${today()}.csv`,
+        ['الكود', 'اسم الصنف', 'المقاس', 'اللون', 'التكلفة', 'سعر البيع', 'الكمية', 'الفرع'],
+        list.map(p => [p.sku, p.name, p.size, p.color, p.cost || 0, p.price, p.stock, branchName(p.branchId)])
+      );
+    }
+
+    function startEditProduct(id) {
+      editingProductId = id;
+      renderView();
+    }
+
+    function cancelEditProduct() {
+      editingProductId = null;
+      renderView();
+    }
+
+    function restockProduct(id) {
+      const p = db.products.find(x => x.id === id);
+      if (!p) return;
+      p.stock = Number(p.stock || 0) + 1;
+      logActivity('إعادة تخزين سريع (+1)', `${esc(p.name)} (${esc(p.sku)}) • الرصيد الجديد: ${p.stock}`);
+      saveDB();
+      toast(`تم زيادة مخزون ${esc(p.name)} بمقدار 1`);
+      renderView();
+    }
+
+    function deleteProduct(id) {
+      if (currentUser?.role !== 'مدير المتجر') {
+        toast('حذف الأصناف متاح لمدير المتجر فقط', 'error');
+        return;
+      }
+      const target = db.products.find(x => x.id === id);
+      db.products = db.products.filter(x => x.id !== id);
+      if (editingProductId === id) editingProductId = null;
+      if (target) logActivity('حذف صنف من المخزون', `${esc(target.name)} (${esc(target.sku)})`);
+      saveDB();
+      toast('تم حذف الصنف', 'info');
+      renderView();
+    }
+
+
+    let clearArmed = false;
+    function clearSalesData(btn) {
+      if (currentUser?.role !== 'مدير المتجر') {
+        toast('المسح متاح لمدير المتجر فقط', 'error');
+        return;
+      }
+      if (!clearArmed) {
+        clearArmed = true;
+        if (btn) btn.textContent = 'اضغط مرة أخرى للتأكيد النهائي';
+        setTimeout(() => { clearArmed = false; if (btn) btn.textContent = '🗑️ مسح المنتجات والفواتير'; }, 5000);
+        return;
+      }
+      clearArmed = false;
+      db.products = [];
+      db.invoices = [];
+      db.returns = [];
+      db.transfers = [];
+      db.stocktakes = [];
+      db.customers = (db.customers || []).filter(c => c.id === 'C1');
+      if (!db.customers.length) db.customers = [{ id: 'C1', name: 'عميل نقدي', phone: '', balanceDue: 0 }];
+      logActivity('مسح المنتجات والفواتير', 'بدء من جديد');
+      saveDB();
+      toast('تم مسح المنتجات والفواتير', 'info');
+      renderView();
+    }
+
+    function bindInventory() {
+      document.getElementById('invSearchBox')?.addEventListener('input', e => {
+        invSearch = e.target.value;
+        const len = invSearch.length;
+        renderView();
+        const nextBox = document.getElementById('invSearchBox');
+        if (nextBox) {
+          nextBox.focus();
+          nextBox.setSelectionRange(len, len);
+        }
+      });
+
+      document.getElementById('editProdForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const prod = db.products.find(x => x.id === editingProductId);
+        if (!prod) return;
+        prod.name = document.getElementById('epName').value.trim() || prod.name;
+        prod.size = document.getElementById('epSize').value.trim() || prod.size;
+        prod.color = document.getElementById('epColor').value.trim() || prod.color;
+        prod.cost = Math.max(0, Number(document.getElementById('epCost')?.value || 0));
+        prod.price = Math.max(1, Number(document.getElementById('epPrice')?.value || prod.price));
+        prod.stock = Math.max(0, Number(document.getElementById('epStock')?.value ?? prod.stock));
+        editingProductId = null;
+        logActivity('تعديل بيانات صنف', `${esc(prod.name)} (${esc(prod.sku)}) • السعر: ${egp(prod.price)} • المخزون: ${prod.stock}`);
+        saveDB();
+        toast('تم تحديث بيانات الصنف بنجاح');
+        renderView();
+      });
+
+      document.getElementById('addProdForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const rawSku = (document.getElementById('pSku')?.value || '').trim();
+        const autoSku = rawSku || `HK-${Date.now().toString().slice(-4)}`;
+        const nameVal = document.getElementById('pName').value.trim();
+        const priceVal = Number(document.getElementById('pPrice').value || 0);
+        const stockVal = Number(document.getElementById('pStock').value || 1);
+        if (!nameVal || !Number.isFinite(priceVal) || priceVal <= 0 || !Number.isInteger(stockVal) || stockVal < 0) {
+          toast('أدخل اسماً وسعراً أكبر من صفر وكمية صحيحة', 'error');
+          return;
+        }
+        if (db.products.some(x => x.branchId === db.activeBranchId && String(x.sku).toLowerCase() === autoSku.toLowerCase())) {
+          toast('كود الصنف مستخدم بالفعل في هذا الفرع', 'error');
+          return;
+        }
+        db.products.push({
+          id: `P-${Date.now()}`,
+          branchId: db.activeBranchId,
+          sku: autoSku,
+          name: nameVal,
+          category: 'عام',
+          size: document.getElementById('pSize').value.trim() || 'L',
+          color: document.getElementById('pColor').value.trim() || 'أسود',
+          cost: Math.max(0, Number(document.getElementById('pCost')?.value || 0)),
+          price: priceVal,
+          stock: stockVal
+        });
+        logActivity('إضافة صنف جديد', `${nameVal} (${autoSku}) • كمية: ${stockVal} • سعر: ${egp(priceVal)}`);
+        saveDB();
+        toast(`تمت إضافة الصنف بكود ${autoSku}`);
+        renderView();
+      });
+
+      document.getElementById('stocktakeForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const prodId = document.getElementById('stProdSelect')?.value;
+        const actualQty = Math.max(0, Number(document.getElementById('stActualQty')?.value ?? 0));
+        const syncNow = Boolean(document.getElementById('stSyncStock')?.checked);
+        const prod = db.products.find(x => x.id === prodId);
+        if (!prod) return;
+        const systemQty = Number(prod.stock || 0);
+        const diff = actualQty - systemQty;
+        if (syncNow) prod.stock = actualQty;
+        db.stocktakes.push({
+          id: `STK-${Date.now().toString().slice(-4)}`,
+          branchId: db.activeBranchId,
+          date: today(),
+          productName: `${esc(prod.name)} (${esc(prod.sku)})`,
+          systemQty,
+          actualQty,
+          diff,
+          synced: syncNow
+        });
+        logActivity('جرد فعلي للمخزون', `${esc(prod.name)} (${esc(prod.sku)}) • بالنظام: ${systemQty} • الفعلي: ${actualQty} • الفرق: ${diff}`);
+        saveDB();
+        toast(`تم تسجيل الجرد (${esc(prod.name)}) • الفرق: ${diff > 0 ? `+${diff}` : diff}`);
+        renderView();
+      });
+    }
+
+    function openBarcodeModal(focusProductId = null) {
+      const bProds = db.products.filter(p => p.branchId === db.activeBranchId);
+      barcodePlan = {};
+      bProds.forEach(p => {
+        barcodePlan[p.id] = focusProductId ? (p.id === focusProductId ? Math.max(1, Number(p.stock || 1)) : 0) : Math.max(1, Math.min(3, Number(p.stock || 1)));
+      });
+      renderBarcodeBody();
+      const m = document.getElementById('barcodeModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderBarcodeBody() {
+      const bProds = db.products.filter(p => p.branchId === db.activeBranchId);
+      const labels = [];
+      bProds.forEach(p => {
+        const count = Math.max(0, Number(barcodePlan[p.id] || 0));
+        for (let idx = 1; idx <= count; idx++) {
+          const pieceCode = `${esc(p.sku)}-${String(idx).padStart(2, '0')}`;
+          labels.push({ prod: p, pieceCode, idx });
+        }
+      });
+
+      document.getElementById('barcodeBody').innerHTML = `
+        <div class="no-print bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+          <p class="text-xs font-extrabold text-brand-900">حدد عدد ملصقات كل قطعة (يُولّد كود مستقل لكل قطعة مثل SKU-01, SKU-02):</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            ${bProds.map(p => `
+              <div class="flex items-center justify-between bg-white p-2 rounded-xl border border-slate-200">
+                <span class="font-bold truncate">${esc(p.name)} <span class="font-mono text-slate-400">(${esc(p.sku)})</span></span>
+                <input type="number" min="0" max="50" value="${Number(barcodePlan[p.id] || 0)}" onchange="updateBarcodeCount('${p.id}', this.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-300 font-extrabold text-center" />
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          ${labels.length === 0 ? `<p class="col-span-full text-center text-xs text-slate-400 py-6">اختر عدد ملصقات 1 أو أكثر لأي صنف</p>` : labels.map(l => `
+            <div class="border-2 border-dashed border-slate-300 rounded-2xl p-3 bg-white space-y-1.5 text-center">
+              <div class="flex items-center justify-between text-[10px] font-extrabold text-slate-500">
+                <span>${esc(db.settings.storeName || 'HOOK')}</span>
+                <span>${esc(branchName(l.prod.branchId))}</span>
+              </div>
+              <p class="text-xs font-extrabold text-brand-900 truncate">${esc(l.prod.name)}</p>
+              <p class="text-[11px] text-slate-500">${esc(l.prod.size)} • ${l.prod.color || '-'}</p>
+              <div class="barcode-bars my-1"></div>
+              <p class="text-[11px] font-mono font-extrabold text-slate-800">${l.pieceCode}</p>
+              <p class="text-sm font-extrabold text-emerald-700">${egp(l.prod.price)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateBarcodeCount(prodId, val) {
+      barcodePlan[prodId] = Math.max(0, Math.min(50, Number(val || 0)));
+      renderBarcodeBody();
+    }
+
+    function closeBarcodeModal() {
+      const m = document.getElementById('barcodeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function viewBranches() {
+      const transfers = Array.isArray(db.transfers) ? db.transfers : [];
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">إضافة فرع جديد</h3>
+          <form id="addBranchForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <input type="text" id="bName" required placeholder="اسم الفرع الجديد" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="bCode" placeholder="كود الفرع (مثال: BR-03)" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="bAddr" placeholder="العنوان" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold">+ إضافة فرع</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">تحويل مخزون بين الفروع (${transfers.length})</h3>
+          <form id="transferForm" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+            <select id="trFrom" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.branches.map(b => `<option value="${b.id}" ${b.id === db.activeBranchId ? 'selected' : ''}>من: ${esc(b.name)}</option>`).join('')}
+            </select>
+            <select id="trTo" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.branches.map((b, idx) => `<option value="${b.id}" ${idx === 1 ? 'selected' : ''}>إلى: ${esc(b.name)}</option>`).join('')}
+            </select>
+            <select id="trProd" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.size)}) • ${esc(branchName(p.branchId))} [متاح: ${p.stock}]</option>`).join('')}
+            </select>
+            <input type="number" id="trQty" min="1" value="1" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-brand-900 text-amber-300 font-extrabold">🔄 تحويل</button>
+          </form>
+          ${transfers.length > 0 ? `
+            <div class="overflow-x-auto pt-2">
+              <table class="w-full text-right text-xs">
+                <thead><tr class="border-b text-slate-500"><th class="py-2 px-2">التاريخ</th><th class="py-2 px-2">الصنف</th><th class="py-2 px-2">من</th><th class="py-2 px-2">إلى</th><th class="py-2 px-2">الكمية</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${transfers.slice().reverse().map(t => `
+                    <tr>
+                      <td class="py-2 px-2">${esc(t.date)}</td>
+                      <td class="py-2 px-2 font-bold">${esc(t.name)}</td>
+                      <td class="py-2 px-2">${esc(t.fromName)}</td>
+                      <td class="py-2 px-2">${esc(t.toName)}</td>
+                      <td class="py-2 px-2 font-extrabold text-emerald-700">${t.qty}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${db.branches.map(b => `
+            <div class="canva-card p-4 flex items-center justify-between">
+              <div>
+                <p class="font-extrabold text-brand-900 text-sm">${esc(b.name)}</p>
+                <p class="text-xs text-slate-500">${b.code || 'BR'} • ${b.address || '-'}</p>
+              </div>
+              <button type="button" onclick="pickBranch('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${db.activeBranchId === b.id ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-brand-900'}">
+                ${db.activeBranchId === b.id ? 'نشط' : 'فتح'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function pickBranch(id) {
+      db.activeBranchId = id;
+      cart = [];
+      draft = {};
+      editingProductId = null;
+      saveDB();
+      syncHeaderAndNav();
+      renderView();
+      toast(`تم فتح ${esc(branchName(id))}`);
+    }
+
+    function bindBranches() {
+      document.getElementById('addBranchForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('bName').value.trim();
+        const code = (document.getElementById('bCode')?.value || 'BR').trim().toUpperCase();
+        const address = document.getElementById('bAddr').value.trim();
+        if (!name) return;
+        db.branches.push({ id: `BR-${Date.now()}`, name, code, address });
+        saveDB();
+        syncHeaderAndNav();
+        renderView();
+        toast('تمت إضافة الفرع بنجاح');
+      });
+
+      document.getElementById('transferForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const fromId = document.getElementById('trFrom')?.value;
+        const toId = document.getElementById('trTo')?.value;
+        const prodId = document.getElementById('trProd')?.value;
+        const qty = Math.max(1, Number(document.getElementById('trQty')?.value || 1));
+        if (!fromId || !toId || fromId === toId) {
+          toast('اختر فرع استلام مختلف عن فرع الإرسال', 'error');
+          return;
+        }
+        const src = db.products.find(p => p.id === prodId);
+        if (src && src.branchId !== fromId) {
+          toast('الصنف المختار لا يتبع فرع الإرسال المحدد', 'error');
+          return;
+        }
+        if (!src || src.stock < qty) {
+          toast('الكمية المطلوبة غير متوفرة في الصنف المحدد', 'error');
+          return;
+        }
+        src.stock -= qty;
+        let dest = db.products.find(p => p.branchId === toId && p.sku === src.sku);
+        if (dest) {
+          dest.stock = Number(dest.stock || 0) + qty;
+        } else {
+          db.products.push({
+            ...src,
+            id: `P-${Date.now()}-${Math.floor(Math.random() * 99)}`,
+            branchId: toId,
+            stock: qty
+          });
+        }
+        db.transfers.push({
+          id: `TRF-${Date.now().toString().slice(-4)}`,
+          date: today(),
+          name: src.name,
+          fromName: branchName(fromId),
+          toName: branchName(toId),
+          qty
+        });
+        saveDB();
+        toast(`تم تحويل ${qty} من ${esc(src.name)} إلى ${esc(branchName(toId))}`);
+        renderView();
+      });
+    }
+
+    function viewReturns() {
+      const branchProds = db.products.filter(p => p.branchId === db.activeBranchId);
+      const branchInvs = db.invoices.filter(i => i.branchId === db.activeBranchId);
+      const branchRets = db.returns.filter(r => r.branchId === db.activeBranchId);
+
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">إرجاع قطعة للفرع من فاتورة بيع</h3>
+          <form id="retForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <select id="retProd" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.invoices.flatMap((inv, i) => inv.branchId !== db.activeBranchId ? [] : inv.items.map((line, j) =>
+                `<option value="${i}/${j}">${inv.id} • ${esc(line.name)} (${esc(line.size)}) × ${line.qty}</option>`)).join('')}
+            </select>
+            <input type="number" id="retQty" min="1" value="1" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" ${branchInvs.length === 0 ? 'disabled' : ''} class="py-2.5 px-4 rounded-xl bg-brand-900 disabled:bg-slate-300 text-amber-300 font-extrabold">تأكيد المرتجع</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">استبدال فوري في نفس اللحظة</h3>
+          <form id="exchForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <select id="exOldProd" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${branchProds.map(p => `<option value="${p.id}">مرتجع: ${esc(p.name)} (${esc(p.size)}) - ${egp(p.price)}</option>`).join('')}
+            </select>
+            <select id="exNewProd" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${branchProds.filter(p => p.stock > 0).map(p => `<option value="${p.id}">البديل: ${esc(p.name)} (${esc(p.size)}) - ${egp(p.price)} [متاح: ${p.stock}]</option>`).join('')}
+            </select>
+            <input type="number" id="exQty" min="1" value="1" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" ${branchProds.length === 0 ? 'disabled' : ''} class="py-2.5 px-4 rounded-xl bg-amber-500 disabled:bg-slate-300 text-slate-950 font-extrabold">🔁 تنفيذ الاستبدال</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-2">
+          <h4 class="font-extrabold text-brand-900 text-sm">سجل المرتجعات (${branchRets.length})</h4>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${branchRets.length === 0 ? `<p class="text-slate-400 py-3 text-center">لا توجد مرتجعات مسجلة</p>` : branchRets.slice().reverse().map(r => `
+              <div class="py-2 flex items-center justify-between">
+                <span class="font-bold">${r.invoiceId ? `${esc(r.invoiceId)} • ` : ''}${esc(r.name)} × ${r.qty}</span>
+                <span class="font-extrabold text-rose-600">${egp(r.amount)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function bindReturns() {
+      document.getElementById('retForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const selected = document.getElementById('retProd')?.value;
+        if (!selected) {
+          toast('اختر بند فاتورة', 'error');
+          return;
+        }
+        const [i, j] = selected.split('/').map(Number);
+        const inv = db.invoices[i];
+        const line = inv?.items?.[j];
+        if (!inv || !line) {
+          toast('تعذر العثور على بند الفاتورة', 'error');
+          return;
+        }
+        const p = db.products.find(x => x.id === line.productId && x.branchId === inv.branchId);
+        const qty = Number(document.getElementById('retQty')?.value);
+        const previous = db.returns.filter(r => r.invoiceIndex === i && r.lineIndex === j).reduce((sum, r) => sum + Number(r.qty || 0), 0);
+        if (!p || !Number.isSafeInteger(qty) || qty < 1 || previous + qty > line.qty) {
+          toast('الكمية تتجاوز المتاح للإرجاع من هذه الفاتورة', 'error');
+          return;
+        }
+        if (db.returns.some(r => r.invoiceIndex == null) && !inv.customerId) {
+          toast('الفاتورة قديمة ويوجد مرتجع سابق غير مربوط؛ يلزم مراجعتها يدوياً', 'error');
+          return;
+        }
+
+        const cents = n => Math.round(n * 100);
+        const before = inv.items.slice(0, j).reduce((s, l) => s + l.price * l.qty, 0);
+        const allocation = n => inv.sub ? cents((before + n * line.price) * inv.total / inv.sub) : 0;
+        const amount = (allocation(previous + qty) - allocation(previous)) / 100;
+
+        if (inv.pay === 'آجل') {
+          const matches = db.customers.filter(c => inv.customerId ? c.id === inv.customerId : c.name === inv.customerName && c.phone === inv.customerPhone);
+          if (matches.length !== 1 || Number(matches[0].balanceDue || 0) < amount) {
+            toast('راجع رصيد العميل الآجل قبل إتمام المرتجع', 'error');
+            return;
+          }
+          matches[0].balanceDue = cents(Number(matches[0].balanceDue || 0) - amount) / 100;
+        }
+
+        p.stock = Number(p.stock || 0) + qty;
+        db.returns.push({
+          invoiceIndex: i,
+          lineIndex: j,
+          invoiceId: inv.id,
+          branchId: inv.branchId,
+          date: today(),
+          name: p.name,
+          qty,
+          amount
+        });
+        logActivity('إرجاع قطعة من فاتورة', `${inv.id} • ${esc(p.name)} × ${qty} • قيمة: ${egp(amount)}`);
+        saveDB();
+        toast(`تم إرجاع ${qty} من ${esc(p.name)} بقيمة ${egp(amount)}`);
+        renderView();
+      });
+
+      document.getElementById('exchForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const oldId = document.getElementById('exOldProd')?.value;
+        const newId = document.getElementById('exNewProd')?.value;
+        const qty = Math.max(1, Number(document.getElementById('exQty')?.value || 1));
+        const oldP = db.products.find(x => x.id === oldId && x.branchId === db.activeBranchId);
+        const newP = db.products.find(x => x.id === newId && x.branchId === db.activeBranchId);
+        if (!oldP || !newP) return;
+        if (oldP.id === newP.id) {
+          toast('اختر قطعة بديلة مختلفة', 'error');
+          return;
+        }
+        if (newP.stock < qty) {
+          toast('الكمية المطلوبة غير متوفرة في القطعة البديلة', 'error');
+          return;
+        }
+        oldP.stock = Number(oldP.stock || 0) + qty;
+        newP.stock = Number(newP.stock || 0) - qty;
+        const diff = (Number(newP.price || 0) - Number(oldP.price || 0)) * qty;
+        logActivity('استبدال فوري في المخزون', `${esc(oldP.name)} ← ${esc(newP.name)} × ${qty} • فرق السعر: ${egp(diff)}`);
+        saveDB();
+        toast(`تم الاستبدال: ${esc(oldP.name)} ← ${esc(newP.name)} • فرق السعر: ${egp(diff)}`, 'info');
+        renderView();
+      });
+    }
+
+    function viewCustomers() {
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-4">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">إضافة عميل جديد</h3>
+          <form id="addCustForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <input type="text" id="cName" required placeholder="اسم العميل" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="tel" id="cPhone" placeholder="رقم الواتساب / الهاتف" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold">+ إضافة عميل</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">العملاء والأرصدة الآجلة (${db.customers.length})</h3>
+          <div class="divide-y divide-slate-100 text-xs sm:text-sm">
+            ${db.customers.map(c => `
+              <div class="py-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-brand-900">${esc(c.name)}</p>
+                  <p class="text-xs text-slate-500">${esc(c.phone) || 'بدون رقم'}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold ${Number(c.balanceDue || 0) > 0 ? 'text-rose-600' : 'text-emerald-700'}">${egp(c.balanceDue || 0)}</span>
+                  ${Number(c.balanceDue || 0) > 0 ? `
+                    <button type="button" onclick="payPartialDue('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 text-xs font-extrabold">سداد جزئي</button>
+                    <button type="button" onclick="settleAllDue('${c.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-extrabold">سداد الكل</button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function payPartialDue(id) {
+      const c = db.customers.find(x => x.id === id);
+      if (!c || Number(c.balanceDue || 0) <= 0) return;
+      const part = Math.min(Number(c.balanceDue), Math.max(50, Math.round(Number(c.balanceDue) / 2)));
+      c.balanceDue = Number((Number(c.balanceDue) - part).toFixed(2));
+      saveDB();
+      toast(`تم تحصيل ${egp(part)} من حساب ${esc(c.name)}`);
+      renderView();
+    }
+
+    function settleAllDue(id) {
+      const c = db.customers.find(x => x.id === id);
+      if (!c) return;
+      const paid = Number(c.balanceDue || 0);
+      c.balanceDue = 0;
+      saveDB();
+      toast(`تمت تسوية رصيد ${esc(c.name)} (${egp(paid)})`);
+      renderView();
+    }
+
+    function bindCustomers() {
+      document.getElementById('addCustForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('cName')?.value.trim();
+        const phone = document.getElementById('cPhone')?.value.trim();
+        if (!name) return;
+        db.customers.push({ id: `C-${Date.now()}`, name, phone, balanceDue: 0 });
+        saveDB();
+        toast('تمت إضافة العميل بنجاح');
+        renderView();
+      });
+    }
+
+    function getStaffSalesTotal(member) {
+      return db.invoices
+        .filter(inv => inv.cashierId === member.id || (inv.cashierName && inv.cashierName === member.name))
+        .reduce((sum, inv) => sum + Number(inv.total || 0), 0);
+    }
+
+    function viewStaff() {
+      const attList = Array.isArray(db.attendance) ? db.attendance : [];
+
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-4">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">إضافة موظف جديد (راتب + نسبة بيع + كلمة مرور)</h3>
+          <form id="addStaffForm" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+            <input type="text" id="stName" required placeholder="اسم الموظف" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="stCode" required placeholder="الكود مثل EMP-103" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="password" id="stPass" required minlength="3" placeholder="كلمة المرور" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <select id="stRole" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="كاشير">كاشير</option>
+              <option value="مدير المتجر">مدير المتجر</option>
+            </select>
+            <input type="number" id="stSalary" min="0" value="4000" placeholder="الراتب الأساسي" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="number" id="stComm" min="0" max="50" step="0.5" value="2" placeholder="نسبة البيع %" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="sm:col-span-3 lg:col-span-6 py-2.5 px-4 rounded-xl bg-amber-500 text-slate-950 font-extrabold">+ إضافة الموظف</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3 overflow-x-auto">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">الموظفون والمرتبات والعمولات (${db.staff.length})</h3>
+          <table class="w-full text-right text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b text-slate-500">
+                <th class="py-2 px-2">الموظف</th>
+                <th class="py-2 px-2">الدور</th>
+                <th class="py-2 px-2">الأساسي</th>
+                <th class="py-2 px-2">مبيعاته</th>
+                <th class="py-2 px-2">العمولة</th>
+                <th class="py-2 px-2">إجمالي المستحق</th>
+                <th class="py-2 px-2 text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${db.staff.map(s => {
+                const salesAmt = getStaffSalesTotal(s);
+                const rate = Number(s.commissionRate || 0);
+                const commAmt = Number(((salesAmt * rate) / 100).toFixed(2));
+                const baseSal = Number(s.baseSalary || 0);
+                const totalDue = baseSal + commAmt;
+                const alreadyPaid = db.paidSalaries.some(ps => ps.staffId === s.id && ps.date === today());
+
+                return `
+                  <tr>
+                    <td class="py-2.5 px-2 font-bold">${esc(s.name)} <span class="text-xs text-slate-400">(${esc(s.code)})</span></td>
+                    <td class="py-2.5 px-2 text-amber-700 font-bold">${esc(s.role)}</td>
+                    <td class="py-2.5 px-2">${egp(baseSal)}</td>
+                    <td class="py-2.5 px-2 font-bold text-brand-900">${egp(salesAmt)}</td>
+                    <td class="py-2.5 px-2 text-emerald-700 font-bold">${egp(commAmt)} (${rate}%)</td>
+                    <td class="py-2.5 px-2 font-extrabold text-brand-900">${egp(totalDue)}</td>
+                    <td class="py-2.5 px-2 text-center whitespace-nowrap space-x-1 space-x-reverse">
+                      <button type="button" onclick="markAttendance('${s.id}', 'in')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">حضور</button>
+                      <button type="button" onclick="markAttendance('${s.id}', 'out')" class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">انصراف</button>
+                      <button type="button" onclick="payStaffSalary('${s.id}', ${totalDue})" ${alreadyPaid ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-amber-500 disabled:bg-emerald-100 disabled:text-emerald-800 text-slate-950 text-xs font-extrabold">
+                        ${alreadyPaid ? '✓ تم الصرف' : 'صرف المرتب'}
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-2">
+          <h4 class="font-extrabold text-brand-900 text-sm">سجل الحضور والانصراف (${attList.length})</h4>
+          <div class="divide-y divide-slate-100 text-xs max-h-48 overflow-y-auto">
+            ${attList.length === 0
+              ? `<p class="text-slate-400 py-4 text-center">لا توجد سجلات حضور بعد</p>`
+              : attList.slice().reverse().map(a => `
+                <div class="py-2 flex items-center justify-between">
+                  <span class="font-bold text-slate-800">${esc(a.staffName)} <span class="text-slate-400">(${esc(a.date)})</span></span>
+                  <span class="font-bold text-emerald-700">حضور: ${a.checkIn || '-'} ${a.checkOut ? `• انصراف: ${esc(a.checkOut)}` : '• متواجد'}</span>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h4 class="font-extrabold text-brand-900 text-sm">🔐 تغيير كلمة المرور للموظفين</h4>
+          <form id="changePassForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <select id="cpStaffSelect" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.staff.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.code)})</option>`).join('')}
+            </select>
+            <input type="password" id="cpNewPass" required minlength="3" placeholder="كلمة المرور الجديدة" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-brand-900 text-amber-300 font-extrabold">تحديث كلمة المرور</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h4 class="font-extrabold text-brand-900 text-sm">✏️ تعديل اسم وكود موظف أو حذفه</h4>
+          <form id="editStaffForm" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <select id="esStaffSelect" class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold">
+              ${db.staff.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.code)})</option>`).join('')}
+            </select>
+            <input type="text" id="esName" placeholder="الاسم الجديد (اتركه فارغاً لو لن يتغير)" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="text" id="esCode" placeholder="الكود الجديد (اتركه فارغاً لو لن يتغير)" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-brand-900 text-amber-300 font-extrabold">حفظ التعديل</button>
+          </form>
+          <button type="button" id="delStaffBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🗑️ حذف الموظف المختار</button>
+        </div>
+      `;
+    }
+
+    function markAttendance(staffId, mode) {
+      const member = db.staff.find(s => s.id === staffId);
+      if (!member) return;
+      const d = today();
+      const t = nowTime();
+      let rec = db.attendance.find(a => a.staffId === staffId && a.date === d && !a.checkOut);
+
+      if (mode === 'in') {
+        if (rec) {
+          toast(`${esc(member.name)} مسجل حضور بالفعل اليوم الساعة ${esc(rec.checkIn)}`, 'info');
+          return;
+        }
+        db.attendance.push({ id: `ATT-${Date.now()}`, staffId, staffName: member.name, date: d, checkIn: t, checkOut: '' });
+        saveDB();
+        toast(`تم تسجيل حضور ${esc(member.name)} (${t})`);
+      } else {
+        if (!rec) rec = db.attendance.slice().reverse().find(a => a.staffId === staffId && a.date === d);
+        if (!rec) {
+          toast(`لا يوجد تسجيل حضور لـ ${esc(member.name)} اليوم`, 'error');
+          return;
+        }
+        rec.checkOut = t;
+        saveDB();
+        toast(`تم تسجيل انصراف ${esc(member.name)} (${t})`, 'info');
+      }
+      renderView();
+    }
+
+    function payStaffSalary(staffId, amount) {
+      const member = db.staff.find(s => s.id === staffId);
+      if (!member) return;
+      const payAmt = Math.max(0, Number(amount || 0));
+      db.paidSalaries.push({ id: `SAL-${Date.now()}`, staffId, staffName: member.name, date: today(), amount: payAmt });
+      if (payAmt > 0) {
+        db.expenses.push({
+          id: `EX-${Date.now().toString().slice(-4)}`,
+          date: today(),
+          branchId: db.activeBranchId,
+          title: `مرتب وعمولة ${esc(member.name)}`,
+          amount: payAmt
+        });
+      }
+      saveDB();
+      toast(`تم صرف ${egp(payAmt)} لـ ${esc(member.name)} وترحيله للمصروفات`);
+      renderView();
+    }
+
+    function bindStaff() {
+      document.getElementById('addStaffForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('stName')?.value.trim();
+        const code = document.getElementById('stCode')?.value.trim();
+        const pass = (document.getElementById('stPass')?.value || '').trim();
+        const role = document.getElementById('stRole')?.value || 'كاشير';
+        const baseSalary = Math.max(0, Number(document.getElementById('stSalary')?.value || 0));
+        const commissionRate = Math.max(0, Number(document.getElementById('stComm')?.value || 0));
+        if (!name || !code || !pass) return;
+        if (db.staff.some(s => s.code.toLowerCase() === code.toLowerCase() || s.name.toLowerCase() === code.toLowerCase())) {
+          toast('كود الموظف مستخدم بالفعل', 'error');
+          return;
+        }
+        const isAdmin = role === 'مدير المتجر';
+        db.staff.push({
+          id: `S-${Date.now()}`,
+          name,
+          code,
+          pass,
+          mustChangePass: pass === '1234',
+          role,
+          baseSalary,
+          commissionRate,
+          perms: isAdmin
+            ? { pos: true, inventory: true, branches: true, returns: true, customers: true, staff: true, reports: true, audit: true, settings: true }
+            : { pos: true, inventory: false, branches: false, returns: true, customers: true, staff: false, reports: false, audit: false, settings: false }
+        });
+        saveDB();
+        toast(`تمت إضافة ${name} بنجاح`);
+        renderView();
+      });
+
+      document.getElementById('changePassForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const targetId = document.getElementById('cpStaffSelect')?.value;
+        const newPass = (document.getElementById('cpNewPass')?.value || '').trim();
+        const member = db.staff.find(s => s.id === targetId);
+        if (!member || !newPass) return;
+        if (currentUser?.id !== member.id && currentUser?.role !== 'مدير المتجر') {
+          toast('يمكنك تغيير كلمة مرور حسابك فقط أو عبر المدير', 'error');
+          return;
+        }
+        member.pass = newPass;
+        member.mustChangePass = false;
+        if (currentUser?.id === member.id) {
+          currentUser.pass = newPass;
+          currentUser.mustChangePass = false;
+        }
+        saveDB();
+        toast(`تم تحديث كلمة مرور ${esc(member.name)} بنجاح`);
+        renderView();
+      });
+
+      document.getElementById('editStaffForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        if (currentUser?.role !== 'مدير المتجر') {
+          toast('التعديل للمدير فقط', 'error');
+          return;
+        }
+        const member = db.staff.find(x => x.id === document.getElementById('esStaffSelect')?.value);
+        const name = (document.getElementById('esName')?.value || '').trim();
+        const code = (document.getElementById('esCode')?.value || '').trim();
+        if (!member) return;
+        if (code && db.staff.some(x => x.id !== member.id && x.code.toLowerCase() === code.toLowerCase())) {
+          toast('الكود مستخدم بالفعل', 'error');
+          return;
+        }
+        if (name) member.name = name;
+        if (code) member.code = code;
+        if (currentUser?.id === member.id) {
+          currentUser.name = member.name;
+          currentUser.code = member.code;
+        }
+        saveDB();
+        toast('تم تحديث بيانات الموظف');
+        renderView();
+      });
+
+      let delArmedId = '';
+      document.getElementById('delStaffBtn')?.addEventListener('click', e => {
+        if (currentUser?.role !== 'مدير المتجر') {
+          toast('الحذف للمدير فقط', 'error');
+          return;
+        }
+        const id = document.getElementById('esStaffSelect')?.value;
+        const member = db.staff.find(x => x.id === id);
+        if (!member) return;
+        if (currentUser?.id === member.id) {
+          toast('لا يمكنك حذف حسابك الحالي', 'error');
+          return;
+        }
+        if (member.role === 'مدير المتجر' && db.staff.filter(x => x.role === 'مدير المتجر').length <= 1) {
+          toast('لا يمكن حذف آخر مدير', 'error');
+          return;
+        }
+        if (delArmedId !== id) {
+          delArmedId = id;
+          e.target.textContent = 'اضغط مرة أخرى لتأكيد حذف ' + member.name;
+          setTimeout(() => { delArmedId = ''; }, 5000);
+          return;
+        }
+        delArmedId = '';
+        db.staff = db.staff.filter(x => x.id !== id);
+        logActivity('حذف موظف', member.name);
+        saveDB();
+        toast('تم حذف الموظف', 'info');
+        renderView();
+      });
+    }
+
+    function viewReports() {
+      const bInvs = db.invoices.filter(i => i.branchId === db.activeBranchId);
+      const bRets = db.returns.filter(r => r.branchId === db.activeBranchId);
+      const bExp = db.expenses.filter(e => e.branchId === db.activeBranchId);
+      const grossSales = bInvs.reduce((s, i) => s + Number(i.total || 0), 0);
+      const refunds = bRets.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const expensesTotal = bExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalCogs = bInvs.reduce((sum, inv) => sum + (inv.items || []).reduce((ls, item) => {
+        const prod = db.products.find(p => p.id === item.productId) || db.products.find(p => p.sku === item.sku);
+        return ls + (Number(prod?.cost || 0) * Number(item.qty || 0));
+      }, 0), 0);
+      const netProfit = grossSales - refunds - totalCogs - expensesTotal;
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">إجمالي المبيعات</p>
+            <p class="text-xl font-extrabold text-brand-900 mt-1">${egp(grossSales)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">تكلفة البضاعة المباعة</p>
+            <p class="text-xl font-extrabold text-amber-700 mt-1">${egp(totalCogs)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">المرتجعات والمصروفات</p>
+            <p class="text-xl font-extrabold text-rose-600 mt-1">${egp(refunds + expensesTotal)}</p>
+          </div>
+          <div class="canva-card p-4">
+            <p class="text-xs text-slate-500 font-bold">صافي الربح</p>
+            <p class="text-xl font-extrabold ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'} mt-1">${egp(netProfit)}</p>
+          </div>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">تصدير تقارير المبيعات والمصروفات (CSV)</h3>
+            <p class="text-xs text-slate-500">افتح الملفات مباشرة في Excel أو Google Sheets</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportInvoicesCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">⬇️ تصدير الفواتير CSV</button>
+            <button type="button" onclick="exportExpensesCSV()" class="px-3.5 py-2 rounded-xl bg-brand-800 text-white text-xs font-bold">⬇️ تصدير المصروفات CSV</button>
+          </div>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">تسجيل مصروف (${esc(branchName(db.activeBranchId))})</h3>
+          <form id="expForm" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <input type="text" id="expTitle" required placeholder="بند المصروف (إيجار، كهرباء، تغليف...)" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <input type="number" id="expAmt" required min="1" placeholder="المبلغ" class="px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+            <button type="submit" class="py-2.5 px-4 rounded-xl bg-rose-600 text-white font-extrabold">حفظ المصروف</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-2">
+          <h4 class="font-extrabold text-brand-900 text-sm">سجل المصروفات (${bExp.length})</h4>
+          <div class="divide-y divide-slate-100 text-xs">
+            ${bExp.length === 0 ? `<p class="text-slate-400 py-3 text-center">لا توجد مصروفات مسجلة</p>` : bExp.slice().reverse().map(ex => `
+              <div class="py-2 flex items-center justify-between">
+                <span class="font-bold">${esc(ex.title)} <span class="text-slate-400">(${esc(ex.date)})</span></span>
+                <span class="font-extrabold text-rose-600">${egp(ex.amount)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function exportInvoicesCSV() {
+      const list = db.invoices.filter(i => i.branchId === db.activeBranchId);
+      exportToCSV(
+        `hook-invoices-${today()}.csv`,
+        ['رقم الفاتورة', 'التاريخ', 'العميل', 'البائع', 'طريقة الدفع', 'الخصم', 'الإجمالي', 'الفرع'],
+        list.map(i => [i.id, i.date, i.customerName, i.cashierName || '-', i.pay, i.disc || 0, i.total, branchName(i.branchId)])
+      );
+    }
+
+    function exportExpensesCSV() {
+      const list = db.expenses.filter(e => e.branchId === db.activeBranchId);
+      exportToCSV(
+        `hook-expenses-${today()}.csv`,
+        ['الكود', 'التاريخ', 'البند', 'المبلغ', 'الفرع'],
+        list.map(e => [e.id, e.date, e.title, e.amount, branchName(e.branchId)])
+      );
+    }
+
+    function bindReports() {
+      document.getElementById('expForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const titleVal = document.getElementById('expTitle').value.trim();
+        const amtVal = Number(document.getElementById('expAmt').value || 0);
+        if (!titleVal || !Number.isFinite(amtVal) || amtVal <= 0) {
+          toast('أدخل بند المصروف ومبلغاً أكبر من صفر', 'error');
+          return;
+        }
+        db.expenses.push({
+          id: `EX-${Date.now().toString().slice(-4)}`,
+          date: today(),
+          branchId: db.activeBranchId,
+          title: titleVal,
+          amount: amtVal
+        });
+        logActivity('تسجيل مصروف', `${titleVal} • ${egp(amtVal)}`);
+        saveDB();
+        toast('تم تسجيل المصروف');
+        renderView();
+      });
+    }
+
+    function viewAudit() {
+      const logs = Array.isArray(db.auditLogs) ? db.auditLogs : [];
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">سجل النشاط والحركات (${logs.length})</h3>
+            <span class="canva-pill bg-slate-100 text-brand-900">AUDIT TRAIL</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-xs sm:text-sm">
+              <thead><tr class="border-b text-slate-500"><th class="py-2 px-2">الوقت</th><th class="py-2 px-2">المستخدم</th><th class="py-2 px-2">الفرع</th><th class="py-2 px-2">العملية</th><th class="py-2 px-2">التفاصيل</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${logs.length === 0
+                  ? `<tr><td colspan="5" class="py-6 text-center text-slate-400">لا توجد حركات مسجلة بعد</td></tr>`
+                  : logs.slice().reverse().map(l => `
+                    <tr>
+                      <td class="py-2.5 px-2 text-xs text-slate-500 whitespace-nowrap">${l.at}</td>
+                      <td class="py-2.5 px-2 font-bold">${l.actor}</td>
+                      <td class="py-2.5 px-2 text-xs">${l.branch}</td>
+                      <td class="py-2.5 px-2 font-extrabold text-brand-900">${esc(l.action)}</td>
+                      <td class="py-2.5 px-2 text-xs text-slate-600">${esc(l.details)}</td>
+                    </tr>
+                  `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewSettings() {
+      const s = db.settings || DEFAULT_DATA.settings;
+      const backupJson = JSON.stringify(db, null, 2);
+
+      return `
+        <div class="canva-card p-4 sm:p-5 space-y-4">
+          <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">هوية المتجر ولوجو المحل والفاتورة والواتساب</h3>
+          <form id="setForm" class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">اسم المتجر</label>
+                <input type="text" id="setStore" value="${s.storeName || 'HOOK'}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" placeholder="اسم المتجر" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الشعار الفرعي</label>
+                <input type="text" id="setTagline" value="${s.tagline || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" placeholder="أزياء عصرية • جودة تليق بك" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">حد تنبيه نواقص المخزون</label>
+                <input type="number" id="setLowStock" min="1" value="${Number(s.lowStockThreshold ?? 5)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">كود التفعيل</label>
+                <input type="text" id="setLicense" value="${s.licenseCode || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">ملاحظة أسفل الفاتورة</label>
+              <input type="text" id="setNote" value="${s.note || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" placeholder="ملاحظة أسفل الفاتورة" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">خاتمة رسالة الواتساب</label>
+              <input type="text" id="setWaFooter" value="${s.waFooter || ''}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-bold" placeholder="خاتمة رسالة الواتساب" />
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-2xl bg-brand-900 text-amber-400 font-extrabold text-xl flex items-center justify-center overflow-hidden border border-slate-300">
+                  ${s.logoDataUrl ? `<img src="${esc(s.logoDataUrl)}" alt="Logo" class="w-full h-full object-cover" />` : esc((s.storeName || 'H').charAt(0))}
+                </div>
+                <div>
+                  <p class="font-extrabold text-brand-900">لوجو / صورة المحل</p>
+                  <p class="text-[11px] text-slate-500">يظهر في شاشة الدخول والقائمة الجانبية والفاتورة</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-brand-900 text-amber-300 font-extrabold cursor-pointer">
+                  📤 رفع لوجو
+                  <input type="file" id="setLogoFile" accept="image/*" class="hidden" />
+                </label>
+                ${s.logoDataUrl ? `<button type="button" id="removeLogoBtn" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-extrabold">إزالة اللوجو</button>` : ''}
+              </div>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold">💾 حفظ الإعدادات</button>
+          </form>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-brand-900 text-sm sm:text-base">النسخ الاحتياطي واستعادة البيانات (JSON)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="downloadBackupBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">⬇️ تنزيل نسخة احتياطية</button>
+              <button type="button" id="copyBackupBtn" class="px-3.5 py-2 rounded-xl bg-brand-800 text-white text-xs font-bold">📋 نسخ JSON</button>
+            </div>
+          </div>
+          <textarea id="backupJsonBox" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-[11px] font-mono" placeholder="الصق نسخة JSON هنا لاستعادتها...">${backupJson}</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="restoreBackupBtn" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">♻️ استعادة البيانات من النص</button>
+          </div>
+        </div>
+
+        <div class="canva-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-extrabold text-rose-700 text-sm sm:text-base">البدء من جديد</h3>
+          <p class="text-xs text-slate-600 font-bold">يمسح كل المنتجات والفواتير والمرتجعات. لا يمسح الموظفين ولا الإعدادات. لا يمكن التراجع، فنزّل نسخة احتياطية قبلها.</p>
+          <button type="button" onclick="clearSalesData(this)" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🗑️ مسح المنتجات والفواتير</button>
+        </div>
+      `;
+    }
+
+    function bindSettings() {
+      document.getElementById('setLogoFile')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          db.settings.logoDataUrl = String(reader.result || '');
+          saveDB();
+          applyBranding();
+          toast('تم رفع وحفظ لوجو المحل');
+          renderView();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('removeLogoBtn')?.addEventListener('click', () => {
+        db.settings.logoDataUrl = '';
+        saveDB();
+        applyBranding();
+        toast('تمت إزالة لوجو المحل', 'info');
+        renderView();
+      });
+
+      document.getElementById('setForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        db.settings.storeName = (document.getElementById('setStore')?.value || '').trim() || 'HOOK';
+        db.settings.tagline = (document.getElementById('setTagline')?.value || '').trim();
+        db.settings.lowStockThreshold = Math.max(1, Number(document.getElementById('setLowStock')?.value || 5));
+        db.settings.licenseCode = (document.getElementById('setLicense')?.value || '').trim();
+        db.settings.note = (document.getElementById('setNote')?.value || '').trim();
+        db.settings.waFooter = (document.getElementById('setWaFooter')?.value || '').trim();
+        saveDB();
+        applyBranding();
+        syncHeaderAndNav();
+        toast('تم حفظ إعدادات النظام بنجاح');
+      });
+
+      document.getElementById('downloadBackupBtn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hook-pos-backup-${today()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('تم تنزيل ملف النسخة الاحتياطية');
+      });
+
+      document.getElementById('copyBackupBtn')?.addEventListener('click', () => {
+        const box = document.getElementById('backupJsonBox');
+        if (!box) return;
+        box.select();
+        try {
+          document.execCommand('copy');
+          toast('تم نسخ بيانات النسخة الاحتياطية');
+        } catch (_) {}
+      });
+
+      document.getElementById('restoreBackupBtn')?.addEventListener('click', () => {
+        const raw = (document.getElementById('backupJsonBox')?.value || '').trim();
+        if (!raw) {
+          toast('أدخل نص JSON أولاً', 'error');
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.products) || !Array.isArray(parsed.staff)) {
+            toast('صيغة النسخة الاحتياطية غير مكتملة', 'error');
+            return;
+          }
+          db = normalizeLegacyPayload(parsed);
+          saveDB();
+          applyBranding();
+          syncHeaderAndNav();
+          renderView();
+          toast('تمت استعادة النسخة الاحتياطية بنجاح');
+        } catch (_) {
+          toast('تعذر قراءة نص JSON؛ تأكد من صحته', 'error');
+        }
+      });
+    }
+
+    function openInvoice(id) {
+      const inv = db.invoices.find(i => i.id === id);
+      if (!inv) return;
+      lastInvoice = inv;
+      const phoneInput = document.getElementById('waPhoneEdit');
+      if (phoneInput) phoneInput.value = inv.customerPhone || '';
+
+      document.getElementById('invoiceBody').innerHTML = `
+        <div class="rounded-2xl bg-gradient-to-br from-brand-900 to-brand-800 text-white p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-lg flex items-center justify-center shrink-0 overflow-hidden">
+              ${db.settings.logoDataUrl ? `<img src="${esc(db.settings.logoDataUrl)}" alt="Logo" class="w-full h-full object-cover" />` : esc((db.settings.storeName || 'H').charAt(0))}
+            </div>
+            <div class="min-w-0">
+              <span class="canva-pill bg-amber-400 text-slate-950">HOOK • CANVA STYLE</span>
+              <h4 class="text-lg font-extrabold mt-1 truncate">${esc(db.settings.storeName || 'HOOK')}</h4>
+              <p class="text-[11px] text-slate-300 truncate">${inv.id} • ${esc(inv.date)} • ${esc(branchName(inv.branchId))}</p>
+            </div>
+          </div>
+          <div class="text-left shrink-0">
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-extrabold">${esc(inv.pay)}</span>
+            <p class="text-[10px] text-slate-300 mt-1">العميل: ${esc(inv.customerName)}</p>
+          </div>
+        </div>
+        <div class="space-y-1.5 text-xs">
+          ${inv.items.map(i => `
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span class="font-bold">${esc(i.name)} (${i.size || '-'}) × ${i.qty}</span>
+              <span class="font-extrabold">${egp(i.price * i.qty)}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${Number(inv.disc || 0) > 0 ? `
+          <div class="flex justify-between text-xs text-rose-600 font-bold">
+            <span>الخصم</span>
+            <span>- ${egp(inv.disc)}</span>
+          </div>
+        ` : ''}
+        <div class="flex justify-between items-center pt-2 border-t font-extrabold text-base text-brand-900">
+          <span>الإجمالي</span>
+          <span class="text-emerald-700">${egp(inv.total)}</span>
+        </div>
+        <div class="no-print flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="triggerInvoicePrint('thermal80')" class="flex-1 py-2 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold">🧾 طباعة حرارية (80mm)</button>
+          <button type="button" onclick="triggerInvoicePrint('standard')" class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">📄 طباعة قياسية</button>
+        </div>
+        <p class="text-[11px] text-center text-slate-600 bg-amber-50 p-2.5 rounded-xl border border-amber-200">${db.settings.note || ''}</p>
+      `;
+      const m = document.getElementById('invoiceModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      const m = document.getElementById('invoiceModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function buildWAText(inv) {
+      return [
+        `*${esc(db.settings.storeName || 'HOOK')}* • فاتورة ${inv.id}`,
+        `العميل: ${esc(inv.customerName)} | الفرع: ${esc(branchName(inv.branchId))} | الدفع: ${esc(inv.pay)}`,
+        ...inv.items.map(i => `• ${esc(i.name)} (${i.size || '-'}) × ${i.qty} = ${egp(i.price * i.qty)}`),
+        Number(inv.disc || 0) > 0 ? `الخصم: ${egp(inv.disc)}` : null,
+        `*الإجمالي: ${egp(inv.total)}*`,
+        db.settings.waFooter || ''
+      ].filter(Boolean).join('\n');
+    }
+
+    function sendInvoiceWA() {
+      if (!lastInvoice) return;
+      const editedPhone = (document.getElementById('waPhoneEdit')?.value || lastInvoice.customerPhone || '').trim();
+      lastInvoice.customerPhone = editedPhone;
+      saveDB();
+      const digits = String(editedPhone).replace(/[^\d]/g, '');
+      const phone = digits.startsWith('0') ? '20' + digits.slice(1) : digits;
+      const url = phone
+        ? `https:\/\/wa.me/${phone}?text=${encodeURIComponent(buildWAText(lastInvoice))}`
+        : `https:\/\/wa.me/?text=${encodeURIComponent(buildWAText(lastInvoice))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyInvoiceSummary() {
+      if (!lastInvoice) return;
+      const ta = document.createElement('textarea');
+      ta.value = buildWAText(lastInvoice);
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('تم نسخ الفاتورة');
+      } catch (_) {}
+      document.body.removeChild(ta);
+    }
+
+    applyBranding();
+    syncNetworkBadge();
+  </script>
+<script id="glassThemeJs">
+/* HOOK POS glass layer: background + staggered entrance + count-up. Does not touch app logic. */
+(function(){
+  var a=document.createElement('div');a.className='aurora';a.innerHTML='<i></i><i></i><i></i>';document.body.prepend(a);
+  var vc=document.getElementById('viewContainer'); if(!vc) return;
+  var lastTab=null, busy=false;
+  function stagger(){
+    var tab = (typeof activeTab!=='undefined')?activeTab:'';
+    if(tab===lastTab) return; lastTab=tab;
+    var items=[].slice.call(vc.querySelectorAll(':scope > *, :scope > * > .canva-card, :scope > * > * > .canva-card'));
+    items.forEach(function(el,i){el.classList.remove('enter');void el.offsetWidth;el.style.setProperty('--i',Math.min(i,14));el.classList.add('enter');});
+    countUp();
+  }
+  function countUp(){
+    vc.querySelectorAll('.text-2xl,.text-xl').forEach(function(el){
+      if(el.children.length) return;
+      var t=el.textContent.trim(), m=t.match(/^([\d,\.]+)(.*)$/);
+      if(!m) return; var raw=m[1].replace(/,/g,''); var n=parseFloat(raw); if(!isFinite(n)||n===0||n>1e9) return;
+      var dec=(raw.split('.')[1]||'').length, suffix=m[2], start=performance.now(), dur=900;
+      (function step(now){var p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,4),v=n*e;
+        el.textContent=(dec?v.toFixed(dec):Math.round(v).toLocaleString('en-US'))+suffix; if(p<1) requestAnimationFrame(step); else el.textContent=t;})(start);
+    });
+  }
+  new MutationObserver(function(){ if(busy) return; busy=true; requestAnimationFrame(function(){busy=false;stagger();}); }).observe(vc,{childList:true});
+  document.addEventListener('visibilitychange',function(){});
+})();
+
+</script>
+<script id="hookSyncJs">
+/* HOOK sync layer: keeps db in a Google Sheet (via Apps Script). Does not change app logic. */
+(function(){
+  var KEY='hook_pos_store_v1', CK='hook_sync_cfg_v1', HOSTED=!!window.POS_HOSTED;
+  function cfg(){var o={};try{o=JSON.parse(localStorage.getItem(CK))||{};}catch(e){}
+    if(HOSTED){o.hosted=true;o.token=window.POS_TOKEN;} return o;}
+  function setCfg(c){try{localStorage.setItem(CK,JSON.stringify(c));}catch(e){}}
+  var busy=false,timer=null,status='';
+  var pill=document.createElement('div');
+  pill.style.cssText='position:fixed;bottom:10px;left:10px;z-index:99999;padding:6px 12px;border-radius:999px;font:600 12px Cairo,Tahoma,sans-serif;color:#fff;background:rgba(15,30,55,.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.2);cursor:pointer;direction:rtl';
+  pill.onclick=function(){run(true);};
+  function show(t,bad){status=t;pill.textContent=t;pill.style.background=bad?'rgba(180,40,40,.85)':'rgba(15,30,55,.75)';}
+  function ready(f){if(document.body)f();else document.addEventListener('DOMContentLoaded',f);}
+  ready(function(){document.body.appendChild(pill);show('☁ المزامنة...');});
+  function call(body){
+    var c=cfg();
+    return new Promise(function(res,rej){
+      var payload=JSON.stringify(Object.assign({token:c.token},body));
+      function fin(j){ if(!j.ok&&!j.conflict) return rej(new Error(j.error==='unauthorized'?'الرمز السري غير صحيح':(j.error||'خطأ من الخادم'))); res(j);}
+      if(HOSTED){
+        if(!window.google||!google.script||!google.script.run) return rej(new Error('لا يوجد اتصال بالخادم'));
+        google.script.run.withSuccessHandler(function(t){var j;try{j=JSON.parse(t);}catch(e){return rej(new Error('رد غير صالح'));}fin(j);})
+          .withFailureHandler(function(e){rej(new Error((e&&e.message)||'فشل الاتصال'));}).api(payload);
+      } else {
+        fetch(c.url,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload})
+          .then(function(r){return r.json();}).then(fin,rej);
+      }
+    });
+  }
+  function report(){
+    var d; try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+    if(!d) return null;
+    var inv=[['الكود','الصنف','التصنيف','المقاس','اللون','الكمية','سعر البيع','التكلفة','الفرع']];
+    (d.products||[]).forEach(function(p){inv.push([p.sku,p.name,p.category||'',p.size||'',p.color||'',p.stock,p.price,p.cost,p.branchId]);});
+    var sal=[['رقم الفاتورة','التاريخ','العميل','الدفع','الإجمالي','الكاشير']];
+    (d.invoices||[]).forEach(function(i){sal.push([i.id,i.date,i.customerName||'',i.pay||'',i.total,i.cashierName||'']);});
+    return {inventory:inv,sales:sal};
+  }
+  function localRaw(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function applyRemote(text,at){
+    try{localStorage.setItem(KEY,text);}catch(e){}
+    var c=cfg();c.base=at;c.dirty=false;setCfg(c);
+    sessionStorage.setItem('hook_sync_reload','1'); location.reload();
+  }
+  function push(force){
+    var c=cfg(),raw=localRaw();
+    if(!raw) return Promise.resolve('same');
+    return call({action:'push',base:c.base||0,force:!!force,data:raw,report:report()}).then(function(j){
+      if(j.conflict) return 'conflict';
+      var c2=cfg();c2.base=j.updatedAt;c2.dirty=false;setCfg(c2);return 'pushed';});
+  }
+  function pull(){
+    return call({action:'pull'}).then(function(j){ if(!j.data) return 'empty'; applyRemote(j.data,j.updatedAt); return 'pulled';});
+  }
+  var MSG={same:'☁ محدّث',pushed:'☁ تم الحفظ على الشيت',pulled:'☁ تم التحميل',empty:'☁ الشيت فاضي',conflict:'⚠ تعارض: اضغط للحل'};
+  function run(manual){
+    var c=cfg();
+    if(!HOSTED&&(!c.url||!c.token)){ if(manual)setup(); return Promise.resolve('off'); }
+    if(busy) return Promise.resolve('busy'); busy=true; show('☁ جاري المزامنة...');
+    return call({action:'meta'}).then(function(m){
+      var newer=m.updatedAt>(c.base||0);
+      if(newer&&c.dirty) return 'conflict';
+      if(newer) return pull();
+      if(c.dirty||!m.updatedAt) return push();
+      return 'same';
+    }).then(function(r){busy=false;show((MSG[r]||r)+(r==='conflict'?'':' '+new Date().toLocaleTimeString('en-GB').slice(0,5)),r==='conflict');
+      if(r==='conflict') conflict(); return r;
+    },function(e){busy=false;show('⚠ فشلت المزامنة: '+e.message,true);});
+  }
+  function conflict(){
+    if(confirm('البيانات اتعدلت على جهاز تاني وعلى الجهاز ده.\nموافق = احتفظ بنسخة هذا الجهاز وارفعها فوق الشيت\nإلغاء = حمّل نسخة الشيت (نسخة الجهاز هتضيع)')){
+      call({action:'meta'}).then(function(m){var c=cfg();c.base=m.updatedAt;setCfg(c);return push(true);}).then(function(){show('☁ تم رفع نسختك');});
+    } else { pull(); }
+  }
+  function setup(){
+    var u=prompt('الصق رابط Web App (ينتهي بـ /exec)'); if(!u) return;
+    var t=prompt('اكتب الرمز السري'); if(!t) return;
+    var c=cfg();c.url=u.trim();c.token=t.trim();setCfg(c);run(true);
+  }
+  /* mark dirty on every save, push after 3s */
+  var orig=window.saveDB;
+  if(typeof orig==='function'){
+    window.saveDB=function(){
+      var r=orig.apply(this,arguments);
+      var c=cfg(); c.dirty=true; setCfg(c);
+      clearTimeout(timer); timer=setTimeout(function(){run();},3000);
+      return r;
+    };
+  }
+  window.addEventListener('load',function(){ setTimeout(function(){
+    if(sessionStorage.getItem('hook_sync_reload')){sessionStorage.removeItem('hook_sync_reload');show('☁ تم التحميل من الشيت');return;}
+    run();},600);});
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!cfg().dirty) run(); });
+  window.HookSync={run:run,setup:setup};
+})();
+
+</script>
+</body>
+</html>
